@@ -23,10 +23,6 @@ final class EnumHandlerTest extends TestCase
 
     protected function setUp(): void
     {
-        if (PHP_VERSION_ID < 80100) {
-            self::markTestSkipped('No ENUM support');
-        }
-
         $this->hander = new EnumHandler();
     }
 

@@ -36,7 +36,7 @@ class SerializerExtension extends SerializerBaseExtension
     public function getFilters()
     {
         return [
-            new TwigFilter($this->serializationFunctionsPrefix . 'serialize', [$this, 'serialize']),
+            new TwigFilter($this->serializationFunctionsPrefix . 'serialize', $this->serialize(...)),
         ];
     }
 

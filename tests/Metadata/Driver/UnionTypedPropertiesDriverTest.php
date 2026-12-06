@@ -82,10 +82,6 @@ final class UnionTypedPropertiesDriverTest extends TestCase
 
     public function testDNFTypes()
     {
-        if (PHP_VERSION_ID < 80200) {
-            self::markTestSkipped();
-        }
-
         $m = $this->resolve(NotSupportedDNFTypes::class);
 
         self::assertCount(10, $m->propertyMetadata);

@@ -156,8 +156,6 @@ use function get_class;
 use function iterator_to_array;
 use function sprintf;
 
-use const PHP_VERSION_ID;
-
 abstract class BaseSerializationTestCase extends TestCase
 {
     protected $factory;
@@ -354,10 +352,6 @@ abstract class BaseSerializationTestCase extends TestCase
 
     public function testEnumDisabledByDefault()
     {
-        if (PHP_VERSION_ID < 80100) {
-            self::markTestSkipped('No ENUM support');
-        }
-
         $builder = SerializerBuilder::create();
         $serializer = $builder->build();
         $o = new ObjectWithAutoDetectEnums();
@@ -368,10 +362,6 @@ abstract class BaseSerializationTestCase extends TestCase
 
     public function testEnum()
     {
-        if (PHP_VERSION_ID < 80100) {
-            self::markTestSkipped('No ENUM support');
-        }
-
         $o = new ObjectWithEnums();
 
         $serialized  = $this->serialize($o);
@@ -386,10 +376,6 @@ abstract class BaseSerializationTestCase extends TestCase
 
     public function testEnumAutoDetectArrayOfEnums()
     {
-        if (PHP_VERSION_ID < 80100) {
-            self::markTestSkipped('No ENUM support');
-        }
-
         $o = new ObjectWithAutoDetectEnums();
 
         $serialized  = $this->serialize($o);
@@ -2134,10 +2120,7 @@ abstract class BaseSerializationTestCase extends TestCase
         $this->dispatcher->addSubscriber(new EnumSubscriber());
 
         $builder = SerializerBuilder::create($this->handlerRegistry, $this->dispatcher);
-
-        if (PHP_VERSION_ID >= 80100) {
-            $builder->enableEnumSupport();
-        }
+        $builder->enableEnumSupport();
 
         $this->extendBuilder($builder);
         $this->serializer = $builder->build();
@@ -2150,9 +2133,6 @@ abstract class BaseSerializationTestCase extends TestCase
     protected function getField($obj, $name)
     {
         $ref = new \ReflectionProperty($obj, $name);
-        if (\PHP_VERSION_ID < 80100) {
-            $ref->setAccessible(true);
-        }
 
         return $ref->getValue($obj);
     }
@@ -2160,9 +2140,6 @@ abstract class BaseSerializationTestCase extends TestCase
     private function setField($obj, $name, $value)
     {
         $ref = new \ReflectionProperty($obj, $name);
-        if (\PHP_VERSION_ID < 80100) {
-            $ref->setAccessible(true);
-        }
 
         $ref->setValue($obj, $value);
     }

@@ -535,12 +535,6 @@ class JsonSerializationTest extends BaseSerializationTestCase
 
     public function testTrueDataType()
     {
-        if (PHP_VERSION_ID < 80200) {
-            $this->markTestSkipped('True type requires PHP 8.2');
-
-            return;
-        }
-
         self::assertEquals(
             static::getContent('data_true'),
             $this->serialize(new DataTrue(true)),
@@ -556,12 +550,6 @@ class JsonSerializationTest extends BaseSerializationTestCase
 
     public function testFalseDataType()
     {
-        if (PHP_VERSION_ID < 80200) {
-            $this->markTestSkipped('False type requires PHP 8.2');
-
-            return;
-        }
-
         self::assertEquals(
             static::getContent('data_false'),
             $this->serialize(new DataFalse(false)),

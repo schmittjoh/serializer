@@ -683,10 +683,6 @@ abstract class BaseDriverTestCase extends TestCase
 
     public function testTypeAsStringableObject(): void
     {
-        if (PHP_VERSION_ID < 80100) {
-            $this->markTestSkipped(sprintf('%s requires PHP 8.1.', __METHOD__));
-        }
-
         if (!$this->getDriver() instanceof AttributeDriver) {
             $this->markTestSkipped('Attribute driver is required.');
         }
@@ -700,10 +696,6 @@ abstract class BaseDriverTestCase extends TestCase
 
     public function testTypeAsNonStringableObject(): void
     {
-        if (PHP_VERSION_ID < 80100) {
-            $this->markTestSkipped(sprintf('%s requires PHP 8.1.', __METHOD__));
-        }
-
         if (!$this->getDriver() instanceof AttributeDriver) {
             $this->markTestSkipped('Attribute driver is required.');
         }
