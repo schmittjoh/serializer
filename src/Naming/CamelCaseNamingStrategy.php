@@ -11,7 +11,7 @@ use JMS\Serializer\Metadata\PropertyMetadata;
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
  */
-final class CamelCaseNamingStrategy implements PropertyNamingStrategyInterface
+final readonly class CamelCaseNamingStrategy implements PropertyNamingStrategyInterface
 {
     public function __construct(private string $separator = '_', private bool $lowerCase = true)
     {

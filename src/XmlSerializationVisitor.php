@@ -62,9 +62,9 @@ final class XmlSerializationVisitor extends AbstractVisitor implements Serializa
         bool $formatOutput = true,
         string $defaultEncoding = 'UTF-8',
         string $defaultVersion = '1.0',
-        private string $defaultRootName = 'result',
-        private ?string $defaultRootNamespace = null,
-        private ?string $defaultRootPrefix = null
+        private readonly string $defaultRootName = 'result',
+        private readonly ?string $defaultRootNamespace = null,
+        private readonly ?string $defaultRootPrefix = null
     ) {
         $this->objectMetadataStack = new \SplStack();
         $this->stack = new \SplStack();

@@ -72,9 +72,9 @@ final class SerializationGraphNavigator extends GraphNavigator
     private $shouldSerializeNull;
 
     public function __construct(
-        private MetadataFactoryInterface $metadataFactory,
-        private HandlerRegistryInterface $handlerRegistry,
-        private AccessorStrategyInterface $accessor,
+        private readonly MetadataFactoryInterface $metadataFactory,
+        private readonly HandlerRegistryInterface $handlerRegistry,
+        private readonly AccessorStrategyInterface $accessor,
         ?EventDispatcherInterface $dispatcher = null,
         ?ExpressionEvaluatorInterface $expressionEvaluator = null
     ) {

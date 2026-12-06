@@ -11,7 +11,7 @@ use JMS\Serializer\Metadata\PropertyMetadata;
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
  */
-final class SerializedNameAnnotationStrategy implements PropertyNamingStrategyInterface
+final readonly class SerializedNameAnnotationStrategy implements PropertyNamingStrategyInterface
 {
     public function __construct(private PropertyNamingStrategyInterface $delegate)
     {

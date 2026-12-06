@@ -41,12 +41,12 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
     private $currentMetadata;
 
     public function __construct(
-        private bool $disableExternalEntities = true,
+        private readonly bool $disableExternalEntities = true,
         /**
          * @var string[]
          */
-        private array $doctypeAllowList = [],
-        private int $options = 0
+        private readonly array $doctypeAllowList = [],
+        private readonly int $options = 0
     ) {
         $this->objectStack = new \SplStack();
         $this->metadataStack = new \SplStack();

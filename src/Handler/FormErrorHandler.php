@@ -48,7 +48,7 @@ final class FormErrorHandler implements SubscribingHandlerInterface
         return $methods;
     }
 
-    public function __construct(?object $translator = null, private string $translationDomain = 'validators')
+    public function __construct(?object $translator = null, private readonly string $translationDomain = 'validators')
     {
         if (null !== $translator && (!$translator instanceof TranslatorInterface && !$translator instanceof TranslatorContract)) {
             throw new \InvalidArgumentException(sprintf(

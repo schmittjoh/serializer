@@ -15,7 +15,7 @@ use ReflectionProperty;
  */
 class AttributeReader implements Reader
 {
-    public function __construct(private Reader $reader)
+    public function __construct(private readonly Reader $reader)
     {
     }
 

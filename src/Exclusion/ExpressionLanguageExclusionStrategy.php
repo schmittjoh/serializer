@@ -20,7 +20,7 @@ use JMS\Serializer\SerializationContext;
  *
  * @author Asmir Mustafic <goetas@gmail.com>
  */
-final class ExpressionLanguageExclusionStrategy
+final readonly class ExpressionLanguageExclusionStrategy
 {
     public function __construct(private ExpressionEvaluatorInterface $expressionEvaluator)
     {

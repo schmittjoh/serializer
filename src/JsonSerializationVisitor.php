@@ -22,7 +22,7 @@ final class JsonSerializationVisitor extends AbstractVisitor implements Serializ
     private $data;
 
     public function __construct(
-        private int $options = JSON_PRESERVE_ZERO_FRACTION
+        private readonly int $options = JSON_PRESERVE_ZERO_FRACTION
     ) {
         $this->dataStack = [];
     }

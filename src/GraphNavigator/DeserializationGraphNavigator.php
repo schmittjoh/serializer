@@ -60,10 +60,10 @@ final class DeserializationGraphNavigator extends GraphNavigator implements Grap
     private $dispatcher;
 
     public function __construct(
-        private MetadataFactoryInterface $metadataFactory,
-        private HandlerRegistryInterface $handlerRegistry,
-        private ObjectConstructorInterface $objectConstructor,
-        private AccessorStrategyInterface $accessor,
+        private readonly MetadataFactoryInterface $metadataFactory,
+        private readonly HandlerRegistryInterface $handlerRegistry,
+        private readonly ObjectConstructorInterface $objectConstructor,
+        private readonly AccessorStrategyInterface $accessor,
         ?EventDispatcherInterface $dispatcher = null,
         ?ExpressionEvaluatorInterface $expressionEvaluator = null
     ) {

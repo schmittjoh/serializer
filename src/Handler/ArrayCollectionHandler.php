@@ -21,7 +21,7 @@ use JMS\Serializer\Visitor\SerializationVisitorInterface;
 /**
  * @phpstan-import-type TypeArray from Type
  */
-final class ArrayCollectionHandler implements SubscribingHandlerInterface
+final readonly class ArrayCollectionHandler implements SubscribingHandlerInterface
 {
     public const COLLECTION_TYPES = [
         'ArrayCollection',

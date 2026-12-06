@@ -8,7 +8,7 @@ use JMS\Serializer\Context;
 use JMS\Serializer\Metadata\ClassMetadata;
 use JMS\Serializer\Metadata\PropertyMetadata;
 
-final class VersionExclusionStrategy implements ExclusionStrategyInterface
+final readonly class VersionExclusionStrategy implements ExclusionStrategyInterface
 {
     public function __construct(private string $version)
     {

@@ -26,7 +26,7 @@ class Event
     /**
      * @param TypeArray $type
      */
-    public function __construct(private Context $context, array $type)
+    public function __construct(private readonly Context $context, array $type)
     {
         $this->type = $type;
     }

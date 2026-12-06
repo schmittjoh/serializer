@@ -11,7 +11,7 @@ use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
  */
 class ExpressionEvaluator implements CompilableExpressionEvaluatorInterface, ExpressionEvaluatorInterface
 {
-    public function __construct(private ExpressionLanguage $expressionLanguage, private array $context = [])
+    public function __construct(private readonly ExpressionLanguage $expressionLanguage, private array $context = [])
     {
     }
 

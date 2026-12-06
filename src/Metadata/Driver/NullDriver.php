@@ -12,7 +12,7 @@ use Metadata\Driver\DriverInterface;
 
 class NullDriver implements DriverInterface
 {
-    public function __construct(private PropertyNamingStrategyInterface $namingStrategy)
+    public function __construct(private readonly PropertyNamingStrategyInterface $namingStrategy)
     {
     }
 

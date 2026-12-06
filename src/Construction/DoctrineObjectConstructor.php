@@ -20,7 +20,7 @@ use function is_array;
 /**
  * Doctrine object constructor for new (or existing) objects during deserialization.
  */
-final class DoctrineObjectConstructor implements ObjectConstructorInterface
+final readonly class DoctrineObjectConstructor implements ObjectConstructorInterface
 {
     public const ON_MISSING_NULL = 'null';
     public const ON_MISSING_EXCEPTION = 'exception';

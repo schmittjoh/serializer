@@ -26,11 +26,11 @@ final class SerializationGraphNavigatorFactory implements GraphNavigatorFactoryI
     private $dispatcher;
 
     public function __construct(
-        private MetadataFactoryInterface $metadataFactory,
-        private HandlerRegistryInterface $handlerRegistry,
+        private readonly MetadataFactoryInterface $metadataFactory,
+        private readonly HandlerRegistryInterface $handlerRegistry,
         ?AccessorStrategyInterface $accessor = null,
         ?EventDispatcherInterface $dispatcher = null,
-        private ?ExpressionEvaluatorInterface $expressionEvaluator = null
+        private readonly ?ExpressionEvaluatorInterface $expressionEvaluator = null
     ) {
         $this->accessor = $accessor ?: new DefaultAccessorStrategy();
         $this->dispatcher = $dispatcher ?: new EventDispatcher();

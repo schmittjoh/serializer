@@ -36,7 +36,7 @@ final class DefaultAccessorStrategy implements AccessorStrategyInterface
      */
     private $propertyReflectionCache = [];
 
-    public function __construct(private ?ExpressionEvaluatorInterface $evaluator = null)
+    public function __construct(private readonly ?ExpressionEvaluatorInterface $evaluator = null)
     {
     }
 

@@ -11,7 +11,7 @@ use Metadata\Driver\DriverInterface;
 
 class DocBlockDriverFactory implements DriverFactoryInterface
 {
-    public function __construct(private DriverFactoryInterface $driverFactoryToDecorate, private ?ParserInterface $typeParser = null)
+    public function __construct(private readonly DriverFactoryInterface $driverFactoryToDecorate, private readonly ?ParserInterface $typeParser = null)
     {
     }
 

@@ -78,9 +78,9 @@ final class DateHandler implements SubscribingHandlerInterface
      * @param array<string> $defaultDeserializationFormats
      */
     public function __construct(
-        private string $defaultSerializationFormat = \DateTime::ATOM,
+        private readonly string $defaultSerializationFormat = \DateTime::ATOM,
         string $defaultTimezone = 'UTC',
-        private bool $xmlCData = true,
+        private readonly bool $xmlCData = true,
         array $defaultDeserializationFormats = []
     ) {
         $this->defaultDeserializationFormats = [] === $defaultDeserializationFormats ? [$this->defaultSerializationFormat] : $defaultDeserializationFormats;

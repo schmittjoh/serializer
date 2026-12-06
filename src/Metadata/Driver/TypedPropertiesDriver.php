@@ -118,8 +118,8 @@ class TypedPropertiesDriver implements DriverInterface
                         'params' => [
                             $this->reorderTypes(
                                 array_map(
-                                    fn (string $type) => $this->typeParser->parse($type),
-                                    array_filter($reflectionType->getTypes(), [$this, 'shouldTypeHintInsideUnion']),
+                                    $this->typeParser->parse(...),
+                                    array_filter($reflectionType->getTypes(), $this->shouldTypeHintInsideUnion(...)),
                                 ),
                             ),
                         ],

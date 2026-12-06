@@ -23,7 +23,7 @@ final class JsonDeserializationVisitorFactory implements DeserializationVisitorF
      */
     private $depth = 512;
 
-    public function __construct(private bool $strict = false)
+    public function __construct(private readonly bool $strict = false)
     {
     }
 

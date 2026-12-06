@@ -22,7 +22,7 @@ use Symfony\Component\Uid\UuidV6;
 use Symfony\Component\Uid\UuidV7;
 use Symfony\Component\Uid\UuidV8;
 
-final class SymfonyUidHandler implements SubscribingHandlerInterface
+final readonly class SymfonyUidHandler implements SubscribingHandlerInterface
 {
     public const FORMAT_BASE32    = 'base32';
     public const FORMAT_BASE58    = 'base58';

@@ -24,8 +24,8 @@ final class JsonDeserializationVisitor extends AbstractVisitor implements Deseri
     private $currentObject;
 
     public function __construct(
-        private int $options = 0,
-        private int $depth = 512
+        private readonly int $options = 0,
+        private readonly int $depth = 512
     ) {
         $this->objectStack = new \SplStack();
     }

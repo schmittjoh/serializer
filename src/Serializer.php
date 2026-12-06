@@ -46,10 +46,10 @@ final class Serializer implements SerializerInterface, ArrayTransformerInterface
      * @param DeserializationVisitorFactory[] $deserializationVisitors
      */
     public function __construct(
-        private MetadataFactoryInterface $factory,
+        private readonly MetadataFactoryInterface $factory,
         private array $graphNavigators,
-        private array $serializationVisitors,
-        private array $deserializationVisitors,
+        private readonly array $serializationVisitors,
+        private readonly array $deserializationVisitors,
         ?SerializationContextFactoryInterface $serializationContextFactory = null,
         ?DeserializationContextFactoryInterface $deserializationContextFactory = null,
         ?ParserInterface $typeParser = null
