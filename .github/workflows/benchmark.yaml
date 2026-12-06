@@ -15,7 +15,7 @@ jobs:
       matrix:
         php-version:
           - "8.0"
-          - "8.5"
+          - "8.6"
 
     steps:
       - name: Checkout code
