@@ -7,22 +7,16 @@ namespace JMS\Serializer\Metadata;
 class StaticPropertyMetadata extends PropertyMetadata
 {
     /**
-     * @var mixed
-     */
-    private $value;
-
-    /**
      * StaticPropertyMetadata constructor.
      *
-     * @param mixed $fieldValue
+     * @param mixed $value
      * @param array $groups
      */
-    public function __construct(string $className, string $fieldName, $fieldValue, array $groups = [])
+    public function __construct(string $className, string $fieldName, private $value, array $groups = [])
     {
         $this->class = $className;
         $this->name = $fieldName;
         $this->serializedName = $fieldName;
-        $this->value = $fieldValue;
         $this->readOnly = true;
         $this->groups = $groups;
     }

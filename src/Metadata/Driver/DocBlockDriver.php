@@ -81,7 +81,7 @@ class DocBlockDriver implements DriverInterface
                 if ($type) {
                     $propertyMetadata->setType($this->typeParser->parse($type));
                 }
-            } catch (ReflectionException $e) {
+            } catch (ReflectionException) {
                 continue;
             }
         }

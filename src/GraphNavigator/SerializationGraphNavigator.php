@@ -67,35 +67,18 @@ final class SerializationGraphNavigator extends GraphNavigator
     private $dispatcher;
 
     /**
-     * @var MetadataFactoryInterface
-     */
-    private $metadataFactory;
-
-    /**
-     * @var HandlerRegistryInterface
-     */
-    private $handlerRegistry;
-    /**
-     * @var AccessorStrategyInterface
-     */
-    private $accessor;
-
-    /**
      * @var bool
      */
     private $shouldSerializeNull;
 
     public function __construct(
-        MetadataFactoryInterface $metadataFactory,
-        HandlerRegistryInterface $handlerRegistry,
-        AccessorStrategyInterface $accessor,
+        private MetadataFactoryInterface $metadataFactory,
+        private HandlerRegistryInterface $handlerRegistry,
+        private AccessorStrategyInterface $accessor,
         ?EventDispatcherInterface $dispatcher = null,
         ?ExpressionEvaluatorInterface $expressionEvaluator = null
     ) {
         $this->dispatcher = $dispatcher ?: new EventDispatcher();
-        $this->metadataFactory = $metadataFactory;
-        $this->handlerRegistry = $handlerRegistry;
-        $this->accessor = $accessor;
 
         if ($expressionEvaluator) {
             $this->expressionExclusionStrategy = new ExpressionLanguageExclusionStrategy($expressionEvaluator);
@@ -126,7 +109,7 @@ final class SerializationGraphNavigator extends GraphNavigator
         if (null === $type) {
             $typeName = \gettype($data);
             if ('object' === $typeName) {
-                $typeName = \get_class($data);
+                $typeName = $data::class;
             }
 
             $type = ['name' => $typeName, 'params' => []];
@@ -186,7 +169,7 @@ final class SerializationGraphNavigator extends GraphNavigator
                 if (null !== $handler = $this->handlerRegistry->getHandler(GraphNavigatorInterface::DIRECTION_SERIALIZATION, $type['name'], $this->format)) {
                     try {
                         return \call_user_func($handler, $this->visitor, $data, $type, $this->context);
-                    } catch (SkipHandlerException $e) {
+                    } catch (SkipHandlerException) {
                         // Skip handler, fall back to default behavior
                     }
                 }
@@ -205,7 +188,7 @@ final class SerializationGraphNavigator extends GraphNavigator
                 // metadata for the actual type of the object, not the base class.
                 if (class_exists($type['name'], false) || interface_exists($type['name'], false)) {
                     if (is_subclass_of($data, $type['name'], false) && null === $this->handlerRegistry->getHandler(GraphNavigatorInterface::DIRECTION_SERIALIZATION, $type['name'], $this->format)) {
-                        $type = ['name' => \get_class($data), 'params' => $type['params'] ?? []];
+                        $type = ['name' => $data::class, 'params' => $type['params'] ?? []];
                     }
                 }
 
@@ -225,7 +208,7 @@ final class SerializationGraphNavigator extends GraphNavigator
                         $this->context->stopVisiting($data);
 
                         return $rs;
-                    } catch (SkipHandlerException $e) {
+                    } catch (SkipHandlerException) {
                         // Skip handler, fall back to default behavior
                     } catch (NotAcceptableException $e) {
                         $this->context->stopVisiting($data);
@@ -275,7 +258,7 @@ final class SerializationGraphNavigator extends GraphNavigator
 
                     try {
                         $v = $this->accessor->getValue($data, $propertyMetadata, $this->context);
-                    } catch (UninitializedPropertyException $e) {
+                    } catch (UninitializedPropertyException) {
                         continue;
                     }
 

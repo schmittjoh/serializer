@@ -161,7 +161,7 @@ class PropertyMetadata extends BasePropertyMetadata
         try {
             $class = $this->getReflection()->getDeclaringClass();
             $this->forceReflectionAccess = $class->isInternal() || $class->getProperty($name)->isStatic();
-        } catch (\ReflectionException $e) {
+        } catch (\ReflectionException) {
         }
     }
 

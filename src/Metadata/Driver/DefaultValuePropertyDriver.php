@@ -64,7 +64,7 @@ class DefaultValuePropertyDriver implements DriverInterface
                         }
                     }
                 }
-            } catch (ReflectionException $e) {
+            } catch (ReflectionException) {
                 continue;
             }
         }

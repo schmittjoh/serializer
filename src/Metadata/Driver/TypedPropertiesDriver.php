@@ -125,7 +125,7 @@ class TypedPropertiesDriver implements DriverInterface
                         ],
                     ]);
                 }
-            } catch (ReflectionException $e) {
+            } catch (ReflectionException) {
                 continue;
             }
         }

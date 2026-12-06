@@ -105,7 +105,7 @@ class SerializationContext extends Context
     {
         $path = [];
         foreach ($this->visitingStack as $obj) {
-            $path[] = \get_class($obj);
+            $path[] = $obj::class;
         }
 
         if (!$path) {

@@ -24,16 +24,10 @@ class Event
     protected $type;
 
     /**
-     * @var Context
-     */
-    private $context;
-
-    /**
      * @param TypeArray $type
      */
-    public function __construct(Context $context, array $type)
+    public function __construct(private Context $context, array $type)
     {
-        $this->context = $context;
         $this->type = $type;
     }
 

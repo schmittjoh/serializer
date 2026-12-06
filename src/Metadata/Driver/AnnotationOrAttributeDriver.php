@@ -59,22 +59,10 @@ class AnnotationOrAttributeDriver implements DriverInterface
      */
     private $typeParser;
 
-    /**
-     * @var PropertyNamingStrategyInterface
-     */
-    private $namingStrategy;
-
-    /**
-     * @var Reader
-     */
-    private $reader;
-
-    public function __construct(PropertyNamingStrategyInterface $namingStrategy, ?ParserInterface $typeParser = null, ?CompilableExpressionEvaluatorInterface $expressionEvaluator = null, ?Reader $reader = null)
+    public function __construct(private PropertyNamingStrategyInterface $namingStrategy, ?ParserInterface $typeParser = null, ?CompilableExpressionEvaluatorInterface $expressionEvaluator = null, private ?Reader $reader = null)
     {
         $this->typeParser = $typeParser ?: new Parser();
-        $this->namingStrategy = $namingStrategy;
         $this->expressionEvaluator = $expressionEvaluator;
-        $this->reader = $reader;
     }
 
     public function loadMetadataForClass(\ReflectionClass $class): ?BaseClassMetadata
@@ -245,7 +233,7 @@ class AnnotationOrAttributeDriver implements DriverInterface
                     } elseif ($annot instanceof Groups) {
                         $propertyMetadata->groups = $annot->groups;
                         foreach ((array) $propertyMetadata->groups as $groupName) {
-                            if (false !== strpos($groupName, ',')) {
+                            if (str_contains($groupName, ',')) {
                                 throw new InvalidMetadataException(sprintf(
                                     'Invalid group name "%s" on "%s", did you mean to create multiple groups?',
                                     implode(', ', $propertyMetadata->groups),

@@ -10,14 +10,8 @@ use JMS\Serializer\Metadata\PropertyMetadata;
 
 final class VersionExclusionStrategy implements ExclusionStrategyInterface
 {
-    /**
-     * @var string
-     */
-    private $version;
-
-    public function __construct(string $version)
+    public function __construct(private string $version)
     {
-        $this->version = $version;
     }
 
     public function shouldSkipClass(ClassMetadata $metadata, Context $navigatorContext): bool

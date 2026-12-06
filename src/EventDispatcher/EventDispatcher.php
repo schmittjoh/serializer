@@ -95,7 +95,7 @@ class EventDispatcher implements EventDispatcherInterface
         }
 
         $object = $event instanceof ObjectEvent ? $event->getObject() : null;
-        $realClass = is_object($object) ? get_class($object) : '';
+        $realClass = is_object($object) ? $object::class : '';
         $objectClass = $realClass !== $class ? $realClass . $class : $class;
 
         $this->classListeners[$eventName][$objectClass][$format] ??= $this->initializeListeners($eventName, $class, $format);

@@ -33,21 +33,9 @@ final class DefaultDriverFactory implements DriverFactoryInterface
      */
     private $enableEnumSupport = false;
 
-    /**
-     * @var PropertyNamingStrategyInterface
-     */
-    private $propertyNamingStrategy;
-
-    /**
-     * @var CompilableExpressionEvaluatorInterface
-     */
-    private $expressionEvaluator;
-
-    public function __construct(PropertyNamingStrategyInterface $propertyNamingStrategy, ?ParserInterface $typeParser = null, ?CompilableExpressionEvaluatorInterface $expressionEvaluator = null)
+    public function __construct(private PropertyNamingStrategyInterface $propertyNamingStrategy, ?ParserInterface $typeParser = null, private ?CompilableExpressionEvaluatorInterface $expressionEvaluator = null)
     {
         $this->typeParser = $typeParser ?: new Parser();
-        $this->propertyNamingStrategy = $propertyNamingStrategy;
-        $this->expressionEvaluator = $expressionEvaluator;
     }
 
     public function enableEnumSupport(bool $enableEnumSupport = true): void

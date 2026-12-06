@@ -13,22 +13,12 @@ class XmlErrorException extends RuntimeException
 
     public function __construct(\LibXMLError $error)
     {
-        switch ($error->level) {
-            case LIBXML_ERR_WARNING:
-                $level = 'WARNING';
-                break;
-
-            case LIBXML_ERR_FATAL:
-                $level = 'FATAL';
-                break;
-
-            case LIBXML_ERR_ERROR:
-                $level = 'ERROR';
-                break;
-
-            default:
-                $level = 'UNKNOWN';
-        }
+        $level = match ($error->level) {
+            LIBXML_ERR_WARNING => 'WARNING',
+            LIBXML_ERR_FATAL => 'FATAL',
+            LIBXML_ERR_ERROR => 'ERROR',
+            default => 'UNKNOWN',
+        };
 
         parent::__construct(sprintf('[%s] %s in %s (line: %d, column: %d)', $level, $error->message, $error->file, $error->line, $error->column));
 

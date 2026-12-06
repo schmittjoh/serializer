@@ -58,7 +58,7 @@ final class UnionHandler implements SubscribingHandlerInterface
     ): mixed {
         $dataType = gettype($data);
         if (!$this->isPrimitiveType($dataType)) {
-            $dataType = get_class($data);
+            $dataType = $data::class;
         }
 
         foreach ($type['params'][0] ?? [] as $possibleType) {
@@ -134,32 +134,15 @@ final class UnionHandler implements SubscribingHandlerInterface
 
     private function testPrimitive(mixed $data, string $type): bool
     {
-        switch ($type) {
-            case 'array':
-                return is_array($data);
-
-            case 'integer':
-            case 'int':
-                return (string) (int) $data === (string) $data;
-
-            case 'double':
-            case 'float':
-                return (string) (float) $data === (string) $data;
-
-            case 'bool':
-            case 'boolean':
-                return !is_array($data) && (string) (bool) $data === (string) $data;
-
-            case 'true':
-                return true === $data;
-
-            case 'false':
-                return false === $data;
-
-            case 'string':
-                return !is_array($data) && !is_object($data);
-        }
-
-        return false;
+        return match ($type) {
+            'array' => is_array($data),
+            'integer', 'int' => (string) (int) $data === (string) $data,
+            'double', 'float' => (string) (float) $data === (string) $data,
+            'bool', 'boolean' => !is_array($data) && (string) (bool) $data === (string) $data,
+            'true' => true === $data,
+            'false' => false === $data,
+            'string' => !is_array($data) && !is_object($data),
+            default => false,
+        };
     }
 }

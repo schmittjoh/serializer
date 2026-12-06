@@ -13,11 +13,6 @@ use JMS\Serializer\Visitor\SerializationVisitorInterface;
 final class JsonSerializationVisitor extends AbstractVisitor implements SerializationVisitorInterface
 {
     /**
-     * @var int
-     */
-    private $options;
-
-    /**
      * @var array
      */
     private $dataStack;
@@ -27,10 +22,9 @@ final class JsonSerializationVisitor extends AbstractVisitor implements Serializ
     private $data;
 
     public function __construct(
-        int $options = JSON_PRESERVE_ZERO_FRACTION
+        private int $options = JSON_PRESERVE_ZERO_FRACTION
     ) {
         $this->dataStack = [];
-        $this->options = $options;
     }
 
     /**
@@ -93,7 +87,7 @@ final class JsonSerializationVisitor extends AbstractVisitor implements Serializ
         foreach ($data as $k => $v) {
             try {
                 $v = $this->navigator->accept($v, $elType);
-            } catch (NotAcceptableException $e) {
+            } catch (NotAcceptableException) {
                 continue;
             }
 
@@ -137,7 +131,7 @@ final class JsonSerializationVisitor extends AbstractVisitor implements Serializ
     {
         try {
             $v = $this->navigator->accept($v, $metadata->type);
-        } catch (NotAcceptableException $e) {
+        } catch (NotAcceptableException) {
             return;
         }
 

@@ -64,7 +64,7 @@ final class Lexer extends AbstractLexer
         switch (true) {
             // Recognize numeric values
             case is_numeric($value):
-                if (false !== strpos($value, '.') || false !== stripos($value, 'e')) {
+                if (str_contains($value, '.') || str_contains($value, 'e') || str_contains($value, 'E')) {
                     return self::T_FLOAT;
                 }
 

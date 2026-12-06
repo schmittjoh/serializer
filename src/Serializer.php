@@ -26,24 +26,9 @@ use Metadata\MetadataFactoryInterface;
 final class Serializer implements SerializerInterface, ArrayTransformerInterface
 {
     /**
-     * @var MetadataFactoryInterface
-     */
-    private $factory;
-
-    /**
      * @var ParserInterface
      */
     private $typeParser;
-
-    /**
-     * @var SerializationVisitorFactory[]
-     */
-    private $serializationVisitors;
-
-    /**
-     * @var DeserializationVisitorFactory[]
-     */
-    private $deserializationVisitors;
 
     /**
      * @var SerializationContextFactoryInterface
@@ -56,29 +41,19 @@ final class Serializer implements SerializerInterface, ArrayTransformerInterface
     private $deserializationContextFactory;
 
     /**
-     * @var GraphNavigatorFactoryInterface[]
-     */
-    private $graphNavigators;
-
-    /**
      * @param GraphNavigatorFactoryInterface[] $graphNavigators
      * @param SerializationVisitorFactory[] $serializationVisitors
      * @param DeserializationVisitorFactory[] $deserializationVisitors
      */
     public function __construct(
-        MetadataFactoryInterface $factory,
-        array $graphNavigators,
-        array $serializationVisitors,
-        array $deserializationVisitors,
+        private MetadataFactoryInterface $factory,
+        private array $graphNavigators,
+        private array $serializationVisitors,
+        private array $deserializationVisitors,
         ?SerializationContextFactoryInterface $serializationContextFactory = null,
         ?DeserializationContextFactoryInterface $deserializationContextFactory = null,
         ?ParserInterface $typeParser = null
     ) {
-        $this->factory = $factory;
-        $this->graphNavigators = $graphNavigators;
-        $this->serializationVisitors = $serializationVisitors;
-        $this->deserializationVisitors = $deserializationVisitors;
-
         $this->typeParser = $typeParser ?? new Parser();
 
         $this->serializationContextFactory = $serializationContextFactory ?: new DefaultSerializationContextFactory();
@@ -90,16 +65,11 @@ final class Serializer implements SerializerInterface, ArrayTransformerInterface
      */
     public static function parseDirection(string $dirStr): int
     {
-        switch (strtolower($dirStr)) {
-            case 'serialization':
-                return GraphNavigatorInterface::DIRECTION_SERIALIZATION;
-
-            case 'deserialization':
-                return GraphNavigatorInterface::DIRECTION_DESERIALIZATION;
-
-            default:
-                throw new InvalidArgumentException(sprintf('The direction "%s" does not exist.', $dirStr));
-        }
+        return match (strtolower($dirStr)) {
+            'serialization' => GraphNavigatorInterface::DIRECTION_SERIALIZATION,
+            'deserialization' => GraphNavigatorInterface::DIRECTION_DESERIALIZATION,
+            default => throw new InvalidArgumentException(sprintf('The direction "%s" does not exist.', $dirStr)),
+        };
     }
 
     private function findInitialType(?string $type, SerializationContext $context): ?string
@@ -199,8 +169,8 @@ final class Serializer implements SerializerInterface, ArrayTransformerInterface
         if (!\is_array($result)) {
             throw new RuntimeException(sprintf(
                 'The input data of type "%s" did not convert to an array, but got a result of type "%s".',
-                \is_object($data) ? \get_class($data) : \gettype($data),
-                \is_object($result) ? \get_class($result) : \gettype($result),
+                get_debug_type($data),
+                get_debug_type($result),
             ));
         }
 

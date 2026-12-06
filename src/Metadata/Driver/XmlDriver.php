@@ -31,17 +31,12 @@ class XmlDriver extends AbstractFileDriver
      * @var ParserInterface
      */
     private $typeParser;
-    /**
-     * @var PropertyNamingStrategyInterface
-     */
-    private $namingStrategy;
 
-    public function __construct(FileLocatorInterface $locator, PropertyNamingStrategyInterface $namingStrategy, ?ParserInterface $typeParser = null, ?CompilableExpressionEvaluatorInterface $expressionEvaluator = null)
+    public function __construct(FileLocatorInterface $locator, private PropertyNamingStrategyInterface $namingStrategy, ?ParserInterface $typeParser = null, ?CompilableExpressionEvaluatorInterface $expressionEvaluator = null)
     {
         parent::__construct($locator);
 
         $this->typeParser = $typeParser ?? new Parser();
-        $this->namingStrategy = $namingStrategy;
         $this->expressionEvaluator = $expressionEvaluator;
     }
 

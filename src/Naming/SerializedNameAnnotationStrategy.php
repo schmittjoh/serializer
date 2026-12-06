@@ -13,14 +13,8 @@ use JMS\Serializer\Metadata\PropertyMetadata;
  */
 final class SerializedNameAnnotationStrategy implements PropertyNamingStrategyInterface
 {
-    /**
-     * @var PropertyNamingStrategyInterface
-     */
-    private $delegate;
-
-    public function __construct(PropertyNamingStrategyInterface $namingStrategy)
+    public function __construct(private PropertyNamingStrategyInterface $delegate)
     {
-        $this->delegate = $namingStrategy;
     }
 
     public function translateName(PropertyMetadata $property): string

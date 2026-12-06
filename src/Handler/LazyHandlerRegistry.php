@@ -27,7 +27,7 @@ final class LazyHandlerRegistry extends HandlerRegistry
     public function __construct($container, array $handlers = [])
     {
         if (!$container instanceof PsrContainerInterface && !$container instanceof ContainerInterface) {
-            throw new InvalidArgumentException(sprintf('The container must be an instance of %s or %s (%s given).', PsrContainerInterface::class, ContainerInterface::class, \is_object($container) ? \get_class($container) : \gettype($container)));
+            throw new InvalidArgumentException(sprintf('The container must be an instance of %s or %s (%s given).', PsrContainerInterface::class, ContainerInterface::class, get_debug_type($container)));
         }
 
         parent::__construct($handlers);

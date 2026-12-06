@@ -48,7 +48,7 @@ class SerializerExtension extends SerializerBaseExtension
     public function getFunctions()
     {
         return [
-            new TwigFunction($this->serializationFunctionsPrefix . 'serialization_context', '\JMS\Serializer\SerializationContext::create'),
+            new TwigFunction($this->serializationFunctionsPrefix . 'serialization_context', SerializationContext::class . '::create'),
         ];
     }
 

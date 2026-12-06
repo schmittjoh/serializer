@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JMS\Serializer\Twig;
 
+use JMS\Serializer\SerializationContext;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 
@@ -32,7 +33,7 @@ final class SerializerRuntimeExtension extends SerializerBaseExtension
     public function getFunctions()
     {
         return [
-            new TwigFunction($this->serializationFunctionsPrefix . 'serialization_context', '\JMS\Serializer\SerializationContext::create'),
+            new TwigFunction($this->serializationFunctionsPrefix . 'serialization_context', SerializationContext::class . '::create'),
         ];
     }
 }

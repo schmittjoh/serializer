@@ -7,21 +7,14 @@ namespace JMS\Serializer\Exception;
 abstract class NonCastableTypeException extends RuntimeException
 {
     /**
-     * @var mixed
-     */
-    private $value;
-
-    /**
      * @param mixed $value
      */
-    public function __construct(string $expectedType, $value)
+    public function __construct(string $expectedType, private $value)
     {
-        $this->value = $value;
-
         parent::__construct(
             sprintf(
                 'Cannot convert value of type "%s" to %s',
-                gettype($value),
+                gettype($this->value),
                 $expectedType,
             ),
         );

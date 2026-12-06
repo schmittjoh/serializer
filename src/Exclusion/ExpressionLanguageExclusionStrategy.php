@@ -22,14 +22,8 @@ use JMS\Serializer\SerializationContext;
  */
 final class ExpressionLanguageExclusionStrategy
 {
-    /**
-     * @var ExpressionEvaluatorInterface
-     */
-    private $expressionEvaluator;
-
-    public function __construct(ExpressionEvaluatorInterface $expressionEvaluator)
+    public function __construct(private ExpressionEvaluatorInterface $expressionEvaluator)
     {
-        $this->expressionEvaluator = $expressionEvaluator;
     }
 
     public function shouldSkipClass(ClassMetadata $class, Context $navigatorContext): bool

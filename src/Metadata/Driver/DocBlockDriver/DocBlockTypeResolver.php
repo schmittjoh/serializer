@@ -300,7 +300,7 @@ final class DocBlockTypeResolver
     {
         $typeHintToSearchFor = '\\' . $typeHintToSearchFor;
 
-        return substr($statementClassToCheck, -strlen($typeHintToSearchFor)) === $typeHintToSearchFor;
+        return str_ends_with($statementClassToCheck, $typeHintToSearchFor);
     }
 
     private function isPrimitiveType(string $type): bool

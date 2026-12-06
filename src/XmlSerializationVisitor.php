@@ -24,21 +24,6 @@ final class XmlSerializationVisitor extends AbstractVisitor implements Serializa
     private $document;
 
     /**
-     * @var string
-     */
-    private $defaultRootName;
-
-    /**
-     * @var string|null
-     */
-    private $defaultRootNamespace;
-
-    /**
-     * @var string|null
-     */
-    private $defaultRootPrefix;
-
-    /**
      * @var \SplStack
      */
     private $stack;
@@ -77,9 +62,9 @@ final class XmlSerializationVisitor extends AbstractVisitor implements Serializa
         bool $formatOutput = true,
         string $defaultEncoding = 'UTF-8',
         string $defaultVersion = '1.0',
-        string $defaultRootName = 'result',
-        ?string $defaultRootNamespace = null,
-        ?string $defaultRootPrefix = null
+        private string $defaultRootName = 'result',
+        private ?string $defaultRootNamespace = null,
+        private ?string $defaultRootPrefix = null
     ) {
         $this->objectMetadataStack = new \SplStack();
         $this->stack = new \SplStack();
@@ -89,10 +74,6 @@ final class XmlSerializationVisitor extends AbstractVisitor implements Serializa
         $this->nullWasVisited = false;
 
         $this->document = $this->createDocument($formatOutput, $defaultVersion, $defaultEncoding);
-
-        $this->defaultRootName = $defaultRootName;
-        $this->defaultRootNamespace = $defaultRootNamespace;
-        $this->defaultRootPrefix = $defaultRootPrefix;
     }
 
     private function createDocument(bool $formatOutput, string $defaultVersion, string $defaultEncoding): \DOMDocument
@@ -145,7 +126,7 @@ final class XmlSerializationVisitor extends AbstractVisitor implements Serializa
      */
     public function visitString(string $data, array $type)
     {
-        $doCData = null !== $this->currentMetadata ? $this->currentMetadata->xmlElementCData : true;
+        $doCData = $this->currentMetadata?->xmlElementCData ?? true;
 
         return $doCData ? $this->document->createCDATASection($data) : $this->document->createTextNode((string) $data);
     }
@@ -232,7 +213,7 @@ final class XmlSerializationVisitor extends AbstractVisitor implements Serializa
                 if (null !== $node = $this->navigator->accept($v, $elType)) {
                     $this->currentNode->appendChild($node);
                 }
-            } catch (NotAcceptableException $e) {
+            } catch (NotAcceptableException) {
                 $this->currentNode->parentNode->removeChild($this->currentNode);
             }
 
@@ -290,7 +271,7 @@ final class XmlSerializationVisitor extends AbstractVisitor implements Serializa
             $this->revertCurrentMetadata();
 
             if (!$node instanceof \DOMCharacterData) {
-                throw new RuntimeException(sprintf('Unsupported value for property %s::$%s. Expected character data, but got %s.', $metadata->class, $metadata->name, \is_object($node) ? \get_class($node) : \gettype($node)));
+                throw new RuntimeException(sprintf('Unsupported value for property %s::$%s. Expected character data, but got %s.', $metadata->class, $metadata->name, get_debug_type($node)));
             }
 
             $this->currentNode->appendChild($node);
@@ -318,11 +299,11 @@ final class XmlSerializationVisitor extends AbstractVisitor implements Serializa
             return;
         }
 
-        if (false !== strpos($metadata->serializedName, '/@') && $this->trySerializePropertyAsAttributeOnSiblingElement($metadata, $v)) {
+        if (str_contains($metadata->serializedName, '/@') && $this->trySerializePropertyAsAttributeOnSiblingElement($metadata, $v)) {
             return;
         }
 
-        if (0 === strpos($metadata->serializedName, '@')) {
+        if (str_starts_with($metadata->serializedName, '@')) {
             [$attributeValue, $processedNode] = $this->processValueForXmlAttribute($v, $metadata->type, $metadata);
 
             if (null === $v && null === $processedNode) {
@@ -354,7 +335,7 @@ final class XmlSerializationVisitor extends AbstractVisitor implements Serializa
             if (null !== $node = $this->navigator->accept($v, $metadata->type)) {
                 $this->currentNode->appendChild($node);
             }
-        } catch (NotAcceptableException $e) {
+        } catch (NotAcceptableException) {
             $this->currentNode->parentNode->removeChild($this->currentNode);
             $this->revertCurrentMetadata();
             $this->revertCurrentNode();
@@ -438,7 +419,7 @@ final class XmlSerializationVisitor extends AbstractVisitor implements Serializa
             throw new RuntimeException(sprintf(
                 'Unsupported value for XML attribute for property "%s". Expected character data or scalar, but got %s.',
                 $metadataForNavigatorContext->name,
-                \is_object($processedNode) ? \get_class($processedNode) : \gettype($processedNode),
+                get_debug_type($processedNode),
             ));
         }
 
@@ -556,7 +537,7 @@ final class XmlSerializationVisitor extends AbstractVisitor implements Serializa
      */
     private function isElementNameValid(string $name): bool
     {
-        return $name && false === strpos($name, ' ') && preg_match('#^[\pL_][\pL0-9._-]*$#ui', $name);
+        return $name && !str_contains($name, ' ') && preg_match('#^[\pL_][\pL0-9._-]*$#ui', $name);
     }
 
     /**

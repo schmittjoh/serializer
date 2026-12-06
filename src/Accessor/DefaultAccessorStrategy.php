@@ -36,14 +36,8 @@ final class DefaultAccessorStrategy implements AccessorStrategyInterface
      */
     private $propertyReflectionCache = [];
 
-    /**
-     * @var ExpressionEvaluatorInterface
-     */
-    private $evaluator;
-
-    public function __construct(?ExpressionEvaluatorInterface $evaluator = null)
+    public function __construct(private ?ExpressionEvaluatorInterface $evaluator = null)
     {
-        $this->evaluator = $evaluator;
     }
 
     /**

@@ -17,14 +17,6 @@ use Metadata\MetadataFactoryInterface;
 final class SerializationGraphNavigatorFactory implements GraphNavigatorFactoryInterface
 {
     /**
-     * @var MetadataFactoryInterface
-     */
-    private $metadataFactory;
-    /**
-     * @var HandlerRegistryInterface
-     */
-    private $handlerRegistry;
-    /**
      * @var AccessorStrategyInterface
      */
     private $accessor;
@@ -32,23 +24,16 @@ final class SerializationGraphNavigatorFactory implements GraphNavigatorFactoryI
      * @var EventDispatcherInterface
      */
     private $dispatcher;
-    /**
-     * @var ExpressionEvaluatorInterface
-     */
-    private $expressionEvaluator;
 
     public function __construct(
-        MetadataFactoryInterface $metadataFactory,
-        HandlerRegistryInterface $handlerRegistry,
+        private MetadataFactoryInterface $metadataFactory,
+        private HandlerRegistryInterface $handlerRegistry,
         ?AccessorStrategyInterface $accessor = null,
         ?EventDispatcherInterface $dispatcher = null,
-        ?ExpressionEvaluatorInterface $expressionEvaluator = null
+        private ?ExpressionEvaluatorInterface $expressionEvaluator = null
     ) {
-        $this->metadataFactory = $metadataFactory;
-        $this->handlerRegistry = $handlerRegistry;
         $this->accessor = $accessor ?: new DefaultAccessorStrategy();
         $this->dispatcher = $dispatcher ?: new EventDispatcher();
-        $this->expressionEvaluator = $expressionEvaluator;
     }
 
     public function getGraphNavigator(): GraphNavigatorInterface
