@@ -21,16 +21,11 @@ class HandlerRegistry implements HandlerRegistryInterface
             $type = substr($type, $pos + 1);
         }
 
-        switch ($direction) {
-            case GraphNavigatorInterface::DIRECTION_DESERIALIZATION:
-                return 'deserialize' . $type . 'From' . $format;
-
-            case GraphNavigatorInterface::DIRECTION_SERIALIZATION:
-                return 'serialize' . $type . 'To' . $format;
-
-            default:
-                throw new LogicException(sprintf('The direction %s does not exist; see GraphNavigatorInterface::DIRECTION_??? constants.', json_encode($direction)));
-        }
+        return match ($direction) {
+            GraphNavigatorInterface::DIRECTION_DESERIALIZATION => 'deserialize' . $type . 'From' . $format,
+            GraphNavigatorInterface::DIRECTION_SERIALIZATION => 'serialize' . $type . 'To' . $format,
+            default => throw new LogicException(sprintf('The direction %s does not exist; see GraphNavigatorInterface::DIRECTION_??? constants.', json_encode($direction))),
+        };
     }
 
     public function __construct(array $handlers = [])
@@ -42,7 +37,7 @@ class HandlerRegistry implements HandlerRegistryInterface
     {
         foreach ($handler->getSubscribingMethods() as $methodData) {
             if (!isset($methodData['type'], $methodData['format'])) {
-                throw new RuntimeException(sprintf('For each subscribing method a "type" and "format" attribute must be given, but only got "%s" for %s.', implode('" and "', array_keys($methodData)), \get_class($handler)));
+                throw new RuntimeException(sprintf('For each subscribing method a "type" and "format" attribute must be given, but only got "%s" for %s.', implode('" and "', array_keys($methodData)), $handler::class));
             }
 
             $directions = [GraphNavigatorInterface::DIRECTION_DESERIALIZATION, GraphNavigatorInterface::DIRECTION_SERIALIZATION];

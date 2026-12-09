@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace JMS\Serializer\Builder;
 
 use Doctrine\Common\Annotations\Reader;
-use JMS\Serializer\Exception\RuntimeException;
 use JMS\Serializer\Expression\CompilableExpressionEvaluatorInterface;
 use JMS\Serializer\Metadata\Driver\AnnotationOrAttributeDriver;
 use JMS\Serializer\Metadata\Driver\DefaultValuePropertyDriver;
@@ -34,21 +33,9 @@ final class DefaultDriverFactory implements DriverFactoryInterface
      */
     private $enableEnumSupport = false;
 
-    /**
-     * @var PropertyNamingStrategyInterface
-     */
-    private $propertyNamingStrategy;
-
-    /**
-     * @var CompilableExpressionEvaluatorInterface
-     */
-    private $expressionEvaluator;
-
-    public function __construct(PropertyNamingStrategyInterface $propertyNamingStrategy, ?ParserInterface $typeParser = null, ?CompilableExpressionEvaluatorInterface $expressionEvaluator = null)
+    public function __construct(private readonly PropertyNamingStrategyInterface $propertyNamingStrategy, ?ParserInterface $typeParser = null, private readonly ?CompilableExpressionEvaluatorInterface $expressionEvaluator = null)
     {
         $this->typeParser = $typeParser ?: new Parser();
-        $this->propertyNamingStrategy = $propertyNamingStrategy;
-        $this->expressionEvaluator = $expressionEvaluator;
     }
 
     public function enableEnumSupport(bool $enableEnumSupport = true): void
@@ -58,10 +45,6 @@ final class DefaultDriverFactory implements DriverFactoryInterface
 
     public function createDriver(array $metadataDirs, ?Reader $annotationReader = null): DriverInterface
     {
-        if (PHP_VERSION_ID < 80000 && empty($metadataDirs) && !interface_exists(Reader::class)) {
-            throw new RuntimeException(sprintf('To use "%s", either a list of metadata directories must be provided, the "doctrine/annotations" package installed, or use PHP 8.0 or later.', self::class));
-        }
-
         /*
          * Build the sorted list of metadata drivers based on the environment. The final order should be:
          *
@@ -72,9 +55,7 @@ final class DefaultDriverFactory implements DriverFactoryInterface
          */
         $metadataDrivers = [];
 
-        if (PHP_VERSION_ID >= 80000 || $annotationReader instanceof Reader) {
-            $metadataDrivers[] = new AnnotationOrAttributeDriver($this->propertyNamingStrategy, $this->typeParser, $this->expressionEvaluator, $annotationReader);
-        }
+        $metadataDrivers[] = new AnnotationOrAttributeDriver($this->propertyNamingStrategy, $this->typeParser, $this->expressionEvaluator, $annotationReader);
 
         if (!empty($metadataDirs)) {
             $fileLocator = new FileLocator($metadataDirs);
@@ -95,9 +76,7 @@ final class DefaultDriverFactory implements DriverFactoryInterface
 
         $driver = new TypedPropertiesDriver($driver, $this->typeParser);
 
-        if (PHP_VERSION_ID >= 80000) {
-            $driver = new DefaultValuePropertyDriver($driver);
-        }
+        $driver = new DefaultValuePropertyDriver($driver);
 
         return $driver;
     }

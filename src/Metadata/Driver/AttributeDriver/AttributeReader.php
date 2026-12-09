@@ -15,14 +15,8 @@ use ReflectionProperty;
  */
 class AttributeReader implements Reader
 {
-    /**
-     * @var Reader
-     */
-    private $reader;
-
-    public function __construct(Reader $reader)
+    public function __construct(private readonly Reader $reader)
     {
-        $this->reader = $reader;
     }
 
     public function getClassAnnotations(ReflectionClass $class): array

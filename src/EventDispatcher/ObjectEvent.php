@@ -13,19 +13,12 @@ use JMS\Serializer\Type\Type;
 class ObjectEvent extends Event
 {
     /**
-     * @var mixed
-     */
-    private $object;
-
-    /**
      * @param mixed $object
      * @param TypeArray $type
      */
-    public function __construct(Context $context, $object, array $type)
+    public function __construct(Context $context, private $object, array $type)
     {
         parent::__construct($context, $type);
-
-        $this->object = $object;
     }
 
     /**

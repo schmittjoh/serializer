@@ -12,14 +12,8 @@ use Metadata\Driver\DriverInterface;
 
 class NullDriver implements DriverInterface
 {
-    /**
-     * @var PropertyNamingStrategyInterface
-     */
-    private $namingStrategy;
-
-    public function __construct(PropertyNamingStrategyInterface $namingStrategy)
+    public function __construct(private readonly PropertyNamingStrategyInterface $namingStrategy)
     {
-        $this->namingStrategy = $namingStrategy;
     }
 
     public function loadMetadataForClass(\ReflectionClass $class): ?BaseClassMetadata

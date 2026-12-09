@@ -19,11 +19,6 @@ use Symfony\Component\Clock\DatePoint;
 final class DateHandler implements SubscribingHandlerInterface
 {
     /**
-     * @var string
-     */
-    private $defaultSerializationFormat;
-
-    /**
      * @var array<string>
      */
     private $defaultDeserializationFormats;
@@ -32,11 +27,6 @@ final class DateHandler implements SubscribingHandlerInterface
      * @var \DateTimeZone
      */
     private $defaultTimezone;
-
-    /**
-     * @var bool
-     */
-    private $xmlCData;
 
     /**
      * {@inheritdoc}
@@ -88,15 +78,13 @@ final class DateHandler implements SubscribingHandlerInterface
      * @param array<string> $defaultDeserializationFormats
      */
     public function __construct(
-        string $defaultFormat = \DateTime::ATOM,
+        private readonly string $defaultSerializationFormat = \DateTime::ATOM,
         string $defaultTimezone = 'UTC',
-        bool $xmlCData = true,
+        private readonly bool $xmlCData = true,
         array $defaultDeserializationFormats = []
     ) {
-        $this->defaultSerializationFormat = $defaultFormat;
-        $this->defaultDeserializationFormats = [] === $defaultDeserializationFormats ? [$defaultFormat] : $defaultDeserializationFormats;
+        $this->defaultDeserializationFormats = [] === $defaultDeserializationFormats ? [$this->defaultSerializationFormat] : $defaultDeserializationFormats;
         $this->defaultTimezone = new \DateTimeZone($defaultTimezone);
-        $this->xmlCData = $xmlCData;
     }
 
     /**

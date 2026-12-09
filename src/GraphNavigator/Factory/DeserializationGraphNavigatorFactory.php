@@ -13,47 +13,10 @@ use JMS\Serializer\GraphNavigatorInterface;
 use JMS\Serializer\Handler\HandlerRegistryInterface;
 use Metadata\MetadataFactoryInterface;
 
-final class DeserializationGraphNavigatorFactory implements GraphNavigatorFactoryInterface
+final readonly class DeserializationGraphNavigatorFactory implements GraphNavigatorFactoryInterface
 {
-    /**
-     * @var MetadataFactoryInterface
-     */
-    private $metadataFactory;
-    /**
-     * @var HandlerRegistryInterface
-     */
-    private $handlerRegistry;
-    /**
-     * @var ObjectConstructorInterface
-     */
-    private $objectConstructor;
-    /**
-     * @var AccessorStrategyInterface
-     */
-    private $accessor;
-    /**
-     * @var EventDispatcherInterface
-     */
-    private $dispatcher;
-    /**
-     * @var ExpressionEvaluatorInterface
-     */
-    private $expressionEvaluator;
-
-    public function __construct(
-        MetadataFactoryInterface $metadataFactory,
-        HandlerRegistryInterface $handlerRegistry,
-        ObjectConstructorInterface $objectConstructor,
-        AccessorStrategyInterface $accessor,
-        ?EventDispatcherInterface $dispatcher = null,
-        ?ExpressionEvaluatorInterface $expressionEvaluator = null
-    ) {
-        $this->metadataFactory = $metadataFactory;
-        $this->handlerRegistry = $handlerRegistry;
-        $this->objectConstructor = $objectConstructor;
-        $this->accessor = $accessor;
-        $this->dispatcher = $dispatcher;
-        $this->expressionEvaluator = $expressionEvaluator;
+    public function __construct(private MetadataFactoryInterface $metadataFactory, private HandlerRegistryInterface $handlerRegistry, private ObjectConstructorInterface $objectConstructor, private AccessorStrategyInterface $accessor, private ?EventDispatcherInterface $dispatcher = null, private ?ExpressionEvaluatorInterface $expressionEvaluator = null)
+    {
     }
 
     public function getGraphNavigator(): GraphNavigatorInterface

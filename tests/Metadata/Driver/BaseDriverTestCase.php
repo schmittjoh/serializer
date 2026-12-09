@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace JMS\Serializer\Tests\Metadata\Driver;
 
-use JMS\Serializer\Annotation\UnionDiscriminator;
 use JMS\Serializer\Exception\InvalidMetadataException;
 use JMS\Serializer\Expression\ExpressionEvaluator;
 use JMS\Serializer\Metadata\ClassMetadata;
@@ -137,12 +136,6 @@ abstract class BaseDriverTestCase extends TestCase
 
     public function testUnionDiscriminator()
     {
-        if (PHP_VERSION_ID < 80000) {
-            $this->markTestSkipped(sprintf('%s requires PHP 8.0', UnionDiscriminator::class));
-
-            return;
-        }
-
         $m = $this->getDriver()->loadMetadataForClass(new \ReflectionClass(ComplexDiscriminatedUnion::class));
         \assert($m instanceof ClassMetadata);
 
@@ -690,10 +683,6 @@ abstract class BaseDriverTestCase extends TestCase
 
     public function testTypeAsStringableObject(): void
     {
-        if (PHP_VERSION_ID < 80100) {
-            $this->markTestSkipped(sprintf('%s requires PHP 8.1.', __METHOD__));
-        }
-
         if (!$this->getDriver() instanceof AttributeDriver) {
             $this->markTestSkipped('Attribute driver is required.');
         }
@@ -707,10 +696,6 @@ abstract class BaseDriverTestCase extends TestCase
 
     public function testTypeAsNonStringableObject(): void
     {
-        if (PHP_VERSION_ID < 80100) {
-            $this->markTestSkipped(sprintf('%s requires PHP 8.1.', __METHOD__));
-        }
-
         if (!$this->getDriver() instanceof AttributeDriver) {
             $this->markTestSkipped('Attribute driver is required.');
         }

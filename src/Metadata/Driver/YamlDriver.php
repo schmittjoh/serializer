@@ -32,19 +32,14 @@ class YamlDriver extends AbstractFileDriver
      */
     private $typeParser;
     /**
-     * @var PropertyNamingStrategyInterface
-     */
-    private $namingStrategy;
-    /**
      * @var FileLocatorInterface
      */
     private $locator;
 
-    public function __construct(FileLocatorInterface $locator, PropertyNamingStrategyInterface $namingStrategy, ?ParserInterface $typeParser = null, ?CompilableExpressionEvaluatorInterface $expressionEvaluator = null)
+    public function __construct(FileLocatorInterface $locator, private PropertyNamingStrategyInterface $namingStrategy, ?ParserInterface $typeParser = null, ?CompilableExpressionEvaluatorInterface $expressionEvaluator = null)
     {
         $this->locator = $locator;
         $this->typeParser = $typeParser ?? new Parser();
-        $this->namingStrategy = $namingStrategy;
         $this->expressionEvaluator = $expressionEvaluator;
     }
 
@@ -74,7 +69,7 @@ class YamlDriver extends AbstractFileDriver
             throw new RuntimeException(
                 sprintf(
                     'Locator "%s" must be an instance of "AdvancedFileLocatorInterface".',
-                    get_class($this->locator),
+                    $this->locator::class,
                 ),
             );
         }

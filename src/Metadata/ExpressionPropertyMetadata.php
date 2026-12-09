@@ -16,18 +16,12 @@ use JMS\Serializer\Expression\Expression;
 class ExpressionPropertyMetadata extends PropertyMetadata
 {
     /**
-     * @var string|Expression
-     */
-    public $expression;
-
-    /**
      * @param string|Expression $expression
      */
-    public function __construct(string $class, string $fieldName, $expression)
+    public function __construct(string $class, string $fieldName, public $expression)
     {
         $this->class = $class;
         $this->name = $fieldName;
-        $this->expression = $expression;
         $this->readOnly = true;
     }
 

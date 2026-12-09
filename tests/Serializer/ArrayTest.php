@@ -46,8 +46,8 @@ class ArrayTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage(sprintf(
             'The input data of type "%s" did not convert to an array, but got a result of type "%s".',
-            gettype($input),
-            gettype($input),
+            get_debug_type($input),
+            get_debug_type($input),
         ));
         $result = $this->serializer->toArray($input);
 
@@ -94,10 +94,6 @@ class ArrayTest extends TestCase
 
     public function testConstructorPromotionWithDefaultValuesOnly()
     {
-        if (PHP_VERSION_ID < 80000) {
-            $this->markTestSkipped(sprintf('%s requires PHP 8.0', __METHOD__));
-        }
-
         $deserialized = $this->serializer->fromArray([], DefaultValuesAndAccessors::class);
 
         $expected = [

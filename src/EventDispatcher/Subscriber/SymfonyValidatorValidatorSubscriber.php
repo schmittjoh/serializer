@@ -9,16 +9,10 @@ use JMS\Serializer\EventDispatcher\ObjectEvent;
 use JMS\Serializer\Exception\ValidationFailedException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-final class SymfonyValidatorValidatorSubscriber implements EventSubscriberInterface
+final readonly class SymfonyValidatorValidatorSubscriber implements EventSubscriberInterface
 {
-    /**
-     * @var ValidatorInterface
-     */
-    private $validator;
-
-    public function __construct(ValidatorInterface $validator)
+    public function __construct(private ValidatorInterface $validator)
     {
-        $this->validator = $validator;
     }
 
     /**

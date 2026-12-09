@@ -40,31 +40,17 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
      */
     private $currentMetadata;
 
-    /**
-     * @var bool
-     */
-    private $disableExternalEntities;
-
-    /**
-     * @var string[]
-     */
-    private $doctypeAllowList;
-    /**
-     * @var int
-     */
-    private $options;
-
     public function __construct(
-        bool $disableExternalEntities = true,
-        array $doctypeAllowList = [],
-        int $options = 0
+        private readonly bool $disableExternalEntities = true,
+        /**
+         * @var string[]
+         */
+        private readonly array $doctypeAllowList = [],
+        private readonly int $options = 0
     ) {
         $this->objectStack = new \SplStack();
         $this->metadataStack = new \SplStack();
         $this->objectMetadataStack = new \SplStack();
-        $this->disableExternalEntities = $disableExternalEntities;
-        $this->doctypeAllowList = $doctypeAllowList;
-        $this->options = $options;
     }
 
     /**
@@ -267,30 +253,17 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
      */
     public function visitDiscriminatorMapProperty($data, ClassMetadata $metadata): string
     {
-        switch (true) {
-            // Check XML attribute without namespace for discriminatorFieldName
-            case $metadata->xmlDiscriminatorAttribute && null === $metadata->xmlDiscriminatorNamespace && isset($data->attributes()->{$metadata->discriminatorFieldName}):
-                return (string) $data->attributes()->{$metadata->discriminatorFieldName};
-
-            // Check XML attribute with namespace for discriminatorFieldName
-            case $metadata->xmlDiscriminatorAttribute && null !== $metadata->xmlDiscriminatorNamespace && isset($data->attributes($metadata->xmlDiscriminatorNamespace)->{$metadata->discriminatorFieldName}):
-                return (string) $data->attributes($metadata->xmlDiscriminatorNamespace)->{$metadata->discriminatorFieldName};
-
-            // Check XML element with namespace for discriminatorFieldName
-            case !$metadata->xmlDiscriminatorAttribute && null !== $metadata->xmlDiscriminatorNamespace && isset($data->children($metadata->xmlDiscriminatorNamespace)->{$metadata->discriminatorFieldName}):
-                return (string) $data->children($metadata->xmlDiscriminatorNamespace)->{$metadata->discriminatorFieldName};
-
-            // Check XML element for discriminatorFieldName
-            case isset($data->{$metadata->discriminatorFieldName}):
-                return (string) $data->{$metadata->discriminatorFieldName};
-
-            default:
-                throw new LogicException(sprintf(
-                    'The discriminator field name "%s" for base-class "%s" was not found in input data.',
-                    $metadata->discriminatorFieldName,
-                    $metadata->name,
-                ));
-        }
+        return match (true) {
+            $metadata->xmlDiscriminatorAttribute && null === $metadata->xmlDiscriminatorNamespace && isset($data->attributes()->{$metadata->discriminatorFieldName}) => (string) $data->attributes()->{$metadata->discriminatorFieldName},
+            $metadata->xmlDiscriminatorAttribute && null !== $metadata->xmlDiscriminatorNamespace && isset($data->attributes($metadata->xmlDiscriminatorNamespace)->{$metadata->discriminatorFieldName}) => (string) $data->attributes($metadata->xmlDiscriminatorNamespace)->{$metadata->discriminatorFieldName},
+            !$metadata->xmlDiscriminatorAttribute && null !== $metadata->xmlDiscriminatorNamespace && isset($data->children($metadata->xmlDiscriminatorNamespace)->{$metadata->discriminatorFieldName}) => (string) $data->children($metadata->xmlDiscriminatorNamespace)->{$metadata->discriminatorFieldName},
+            isset($data->{$metadata->discriminatorFieldName}) => (string) $data->{$metadata->discriminatorFieldName},
+            default => throw new LogicException(sprintf(
+                'The discriminator field name "%s" for base-class "%s" was not found in input data.',
+                $metadata->discriminatorFieldName,
+                $metadata->name,
+            )),
+        };
     }
 
     public function startVisitingObject(ClassMetadata $metadata, object $object, array $type): void
@@ -327,7 +300,7 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
             throw new NotAcceptableException();
         }
 
-        if (0 === strpos($name, '@')) {
+        if (str_starts_with($name, '@')) {
             $attributeName = substr($name, 1);
             $attributes = $data->attributes($metadata->xmlNamespace);
 
@@ -342,7 +315,7 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
             throw new NotAcceptableException(sprintf('Attribute "%s" (derived from serializedName "%s") in namespace "%s" not found for property %s::$%s. XML: %s', $attributeName, $name, $metadata->xmlNamespace ?? '[none]', $metadata->class, $metadata->name, $data->asXML()));
         }
 
-        if (false !== strpos($name, '/@')) {
+        if (str_contains($name, '/@')) {
             [$elementName, $attributeName] = explode('/@', $name, 2);
 
             $childDataNode = null;

@@ -10,16 +10,10 @@ use Symfony\Component\ExpressionLanguage\SerializedParsedExpression;
 /**
  * @author Asmir Mustafic <goetas@gmail.com>
  */
-class Expression implements \Serializable
+class Expression implements \Serializable, \Stringable
 {
-    /**
-     * @var BaseExpression
-     */
-    private $expression;
-
-    public function __construct(BaseExpression $expression)
+    public function __construct(private BaseExpression $expression)
     {
-        $this->expression = $expression;
     }
 
     public function getExpression(): BaseExpression
@@ -33,7 +27,7 @@ class Expression implements \Serializable
      * @phpcsSuppress SlevomatCodingStandard.TypeHints.TypeHintDeclaration.MissingReturnTypeHint
      * @phpcsSuppress SlevomatCodingStandard.TypeHints.TypeHintDeclaration.UselessReturnAnnotation
      */
-    public function __toString()
+    public function __toString(): string
     {
         return (string) $this->expression;
     }

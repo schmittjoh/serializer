@@ -32,7 +32,6 @@ use JMS\Serializer\Handler\IteratorHandler;
 use JMS\Serializer\Handler\StdClassHandler;
 use JMS\Serializer\Handler\SymfonyUidHandler;
 use JMS\Serializer\Handler\UnionHandler;
-use JMS\Serializer\Metadata\Driver\TypedPropertiesDriver;
 use JMS\Serializer\SerializationContext;
 use JMS\Serializer\Serializer;
 use JMS\Serializer\SerializerBuilder;
@@ -156,8 +155,6 @@ use function class_exists;
 use function get_class;
 use function iterator_to_array;
 use function sprintf;
-
-use const PHP_VERSION_ID;
 
 abstract class BaseSerializationTestCase extends TestCase
 {
@@ -355,10 +352,6 @@ abstract class BaseSerializationTestCase extends TestCase
 
     public function testEnumDisabledByDefault()
     {
-        if (PHP_VERSION_ID < 80100) {
-            self::markTestSkipped('No ENUM support');
-        }
-
         $builder = SerializerBuilder::create();
         $serializer = $builder->build();
         $o = new ObjectWithAutoDetectEnums();
@@ -369,10 +362,6 @@ abstract class BaseSerializationTestCase extends TestCase
 
     public function testEnum()
     {
-        if (PHP_VERSION_ID < 80100) {
-            self::markTestSkipped('No ENUM support');
-        }
-
         $o = new ObjectWithEnums();
 
         $serialized  = $this->serialize($o);
@@ -387,10 +376,6 @@ abstract class BaseSerializationTestCase extends TestCase
 
     public function testEnumAutoDetectArrayOfEnums()
     {
-        if (PHP_VERSION_ID < 80100) {
-            self::markTestSkipped('No ENUM support');
-        }
-
         $o = new ObjectWithAutoDetectEnums();
 
         $serialized  = $this->serialize($o);
@@ -1558,10 +1543,6 @@ abstract class BaseSerializationTestCase extends TestCase
 
     public function testConstructorPromotionWithDefaultValues()
     {
-        if (PHP_VERSION_ID < 80000) {
-            $this->markTestSkipped(sprintf('%s requires PHP 8.0', __METHOD__));
-        }
-
         $builder = SerializerBuilder::create($this->handlerRegistry, $this->dispatcher);
         $builder->includeInterfaceMetadata(true);
         $this->serializer = $builder->build();
@@ -1965,10 +1946,6 @@ abstract class BaseSerializationTestCase extends TestCase
 
     public function testSerializingUnionTypedProperties()
     {
-        if (PHP_VERSION_ID < 80000) {
-            $this->markTestSkipped(sprintf('%s requires PHP 8.0', TypedPropertiesDriver::class));
-        }
-
         $object = new TypedProperties\UnionTypedProperties(10000, null, false);
 
         self::assertEquals(static::getContent('union_typed_properties_integer'), $this->serialize($object));
@@ -1987,12 +1964,6 @@ abstract class BaseSerializationTestCase extends TestCase
 
     public function testThrowingExceptionWhenDeserializingUnionDocBlockTypes()
     {
-        if (PHP_VERSION_ID < 80000) {
-            $this->markTestSkipped(sprintf('%s requires PHP 8.0', TypedPropertiesDriver::class));
-
-            return;
-        }
-
         $this->expectException(RuntimeException::class);
         $this->deserialize(static::getContent('data_integer'), UnionTypedDocBlockProperty::class);
     }
@@ -2111,9 +2082,7 @@ abstract class BaseSerializationTestCase extends TestCase
         $this->handlerRegistry->registerSubscribingHandler(new IteratorHandler());
         $this->handlerRegistry->registerSubscribingHandler(new SymfonyUidHandler());
         $this->handlerRegistry->registerSubscribingHandler(new EnumHandler());
-        if (PHP_VERSION_ID >= 80000) {
-            $this->handlerRegistry->registerSubscribingHandler(new UnionHandler());
-        }
+        $this->handlerRegistry->registerSubscribingHandler(new UnionHandler());
 
         $this->handlerRegistry->registerHandler(
             GraphNavigatorInterface::DIRECTION_SERIALIZATION,
@@ -2151,10 +2120,7 @@ abstract class BaseSerializationTestCase extends TestCase
         $this->dispatcher->addSubscriber(new EnumSubscriber());
 
         $builder = SerializerBuilder::create($this->handlerRegistry, $this->dispatcher);
-
-        if (PHP_VERSION_ID >= 80100) {
-            $builder->enableEnumSupport();
-        }
+        $builder->enableEnumSupport();
 
         $this->extendBuilder($builder);
         $this->serializer = $builder->build();
@@ -2167,9 +2133,6 @@ abstract class BaseSerializationTestCase extends TestCase
     protected function getField($obj, $name)
     {
         $ref = new \ReflectionProperty($obj, $name);
-        if (\PHP_VERSION_ID < 80100) {
-            $ref->setAccessible(true);
-        }
 
         return $ref->getValue($obj);
     }
@@ -2177,9 +2140,6 @@ abstract class BaseSerializationTestCase extends TestCase
     private function setField($obj, $name, $value)
     {
         $ref = new \ReflectionProperty($obj, $name);
-        if (\PHP_VERSION_ID < 80100) {
-            $ref->setAccessible(true);
-        }
 
         $ref->setValue($obj, $value);
     }

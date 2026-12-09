@@ -21,7 +21,7 @@ use JMS\Serializer\Visitor\SerializationVisitorInterface;
 /**
  * @phpstan-import-type TypeArray from Type
  */
-final class ArrayCollectionHandler implements SubscribingHandlerInterface
+final readonly class ArrayCollectionHandler implements SubscribingHandlerInterface
 {
     public const COLLECTION_TYPES = [
         'ArrayCollection',
@@ -31,22 +31,8 @@ final class ArrayCollectionHandler implements SubscribingHandlerInterface
         PhpcrPersistentCollection::class,
     ];
 
-    /**
-     * @var bool
-     */
-    private $initializeExcluded;
-
-    /**
-     * @var ManagerRegistry|null
-     */
-    private $managerRegistry;
-
-    public function __construct(
-        bool $initializeExcluded = true,
-        ?ManagerRegistry $managerRegistry = null
-    ) {
-        $this->initializeExcluded = $initializeExcluded;
-        $this->managerRegistry = $managerRegistry;
+    public function __construct(private bool $initializeExcluded = true, private ?ManagerRegistry $managerRegistry = null)
+    {
     }
 
     /**
@@ -92,7 +78,7 @@ final class ArrayCollectionHandler implements SubscribingHandlerInterface
 
         if (false === $this->initializeExcluded) {
             $exclusionStrategy = $context->getExclusionStrategy();
-            if (null !== $exclusionStrategy && $exclusionStrategy->shouldSkipClass($context->getMetadataFactory()->getMetadataForClass(\get_class($collection)), $context)) {
+            if (null !== $exclusionStrategy && $exclusionStrategy->shouldSkipClass($context->getMetadataFactory()->getMetadataForClass($collection::class), $context)) {
                 $context->startVisiting($collection);
 
                 return $visitor->visitArray([], $type);

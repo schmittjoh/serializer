@@ -59,38 +59,15 @@ final class DeserializationGraphNavigator extends GraphNavigator implements Grap
      */
     private $dispatcher;
 
-    /**
-     * @var MetadataFactoryInterface
-     */
-    private $metadataFactory;
-
-    /**
-     * @var HandlerRegistryInterface
-     */
-    private $handlerRegistry;
-
-    /**
-     * @var ObjectConstructorInterface
-     */
-    private $objectConstructor;
-    /**
-     * @var AccessorStrategyInterface
-     */
-    private $accessor;
-
     public function __construct(
-        MetadataFactoryInterface $metadataFactory,
-        HandlerRegistryInterface $handlerRegistry,
-        ObjectConstructorInterface $objectConstructor,
-        AccessorStrategyInterface $accessor,
+        private readonly MetadataFactoryInterface $metadataFactory,
+        private readonly HandlerRegistryInterface $handlerRegistry,
+        private readonly ObjectConstructorInterface $objectConstructor,
+        private readonly AccessorStrategyInterface $accessor,
         ?EventDispatcherInterface $dispatcher = null,
         ?ExpressionEvaluatorInterface $expressionEvaluator = null
     ) {
         $this->dispatcher = $dispatcher ?: new EventDispatcher();
-        $this->metadataFactory = $metadataFactory;
-        $this->handlerRegistry = $handlerRegistry;
-        $this->objectConstructor = $objectConstructor;
-        $this->accessor = $accessor;
         if ($expressionEvaluator) {
             $this->expressionExclusionStrategy = new ExpressionLanguageExclusionStrategy($expressionEvaluator);
         }
@@ -167,7 +144,7 @@ final class DeserializationGraphNavigator extends GraphNavigator implements Grap
                         $this->context->decreaseDepth();
 
                         return $rs;
-                    } catch (SkipHandlerException $e) {
+                    } catch (SkipHandlerException) {
                         // Skip handler, fall back to default behavior
                     }
                 }
@@ -218,7 +195,7 @@ final class DeserializationGraphNavigator extends GraphNavigator implements Grap
                     try {
                         $v = $this->visitor->visitProperty($propertyMetadata, $data);
                         $this->accessor->setValue($object, $v, $propertyMetadata, $this->context);
-                    } catch (NotAcceptableException $e) {
+                    } catch (NotAcceptableException) {
                         if (true === $propertyMetadata->hasDefault) {
                             $cloned = clone $propertyMetadata;
                             $cloned->setter = null;

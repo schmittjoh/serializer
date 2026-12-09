@@ -59,22 +59,10 @@ class AnnotationOrAttributeDriver implements DriverInterface
      */
     private $typeParser;
 
-    /**
-     * @var PropertyNamingStrategyInterface
-     */
-    private $namingStrategy;
-
-    /**
-     * @var Reader
-     */
-    private $reader;
-
-    public function __construct(PropertyNamingStrategyInterface $namingStrategy, ?ParserInterface $typeParser = null, ?CompilableExpressionEvaluatorInterface $expressionEvaluator = null, ?Reader $reader = null)
+    public function __construct(private PropertyNamingStrategyInterface $namingStrategy, ?ParserInterface $typeParser = null, ?CompilableExpressionEvaluatorInterface $expressionEvaluator = null, private ?Reader $reader = null)
     {
         $this->typeParser = $typeParser ?: new Parser();
-        $this->namingStrategy = $namingStrategy;
         $this->expressionEvaluator = $expressionEvaluator;
-        $this->reader = $reader;
     }
 
     public function loadMetadataForClass(\ReflectionClass $class): ?BaseClassMetadata
@@ -245,7 +233,7 @@ class AnnotationOrAttributeDriver implements DriverInterface
                     } elseif ($annot instanceof Groups) {
                         $propertyMetadata->groups = $annot->groups;
                         foreach ((array) $propertyMetadata->groups as $groupName) {
-                            if (false !== strpos($groupName, ',')) {
+                            if (str_contains($groupName, ',')) {
                                 throw new InvalidMetadataException(sprintf(
                                     'Invalid group name "%s" on "%s", did you mean to create multiple groups?',
                                     implode(', ', $propertyMetadata->groups),
@@ -309,14 +297,10 @@ class AnnotationOrAttributeDriver implements DriverInterface
      */
     protected function getClassAnnotations(\ReflectionClass $class): array
     {
-        $annotations = [];
-
-        if (PHP_VERSION_ID >= 80000) {
-            $annotations = array_map(
-                static fn (\ReflectionAttribute $attribute): object => $attribute->newInstance(),
-                $class->getAttributes(SerializerAttribute::class, \ReflectionAttribute::IS_INSTANCEOF),
-            );
-        }
+        $annotations = array_map(
+            static fn (\ReflectionAttribute $attribute): object => $attribute->newInstance(),
+            $class->getAttributes(SerializerAttribute::class, \ReflectionAttribute::IS_INSTANCEOF),
+        );
 
         if (null !== $this->reader) {
             $annotations = array_merge($annotations, $this->reader->getClassAnnotations($class));
@@ -330,14 +314,10 @@ class AnnotationOrAttributeDriver implements DriverInterface
      */
     protected function getMethodAnnotations(\ReflectionMethod $method): array
     {
-        $annotations = [];
-
-        if (PHP_VERSION_ID >= 80000) {
-            $annotations = array_map(
-                static fn (\ReflectionAttribute $attribute): object => $attribute->newInstance(),
-                $method->getAttributes(SerializerAttribute::class, \ReflectionAttribute::IS_INSTANCEOF),
-            );
-        }
+        $annotations = array_map(
+            static fn (\ReflectionAttribute $attribute): object => $attribute->newInstance(),
+            $method->getAttributes(SerializerAttribute::class, \ReflectionAttribute::IS_INSTANCEOF),
+        );
 
         if (null !== $this->reader) {
             $annotations = array_merge($annotations, $this->reader->getMethodAnnotations($method));
@@ -351,14 +331,10 @@ class AnnotationOrAttributeDriver implements DriverInterface
      */
     protected function getPropertyAnnotations(\ReflectionProperty $property): array
     {
-        $annotations = [];
-
-        if (PHP_VERSION_ID >= 80000) {
-            $annotations = array_map(
-                static fn (\ReflectionAttribute $attribute): object => $attribute->newInstance(),
-                $property->getAttributes(SerializerAttribute::class, \ReflectionAttribute::IS_INSTANCEOF),
-            );
-        }
+        $annotations = array_map(
+            static fn (\ReflectionAttribute $attribute): object => $attribute->newInstance(),
+            $property->getAttributes(SerializerAttribute::class, \ReflectionAttribute::IS_INSTANCEOF),
+        );
 
         if (null !== $this->reader) {
             $annotations = array_merge($annotations, $this->reader->getPropertyAnnotations($property));

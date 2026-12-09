@@ -98,14 +98,14 @@ final class GroupsExclusionStrategy implements ExclusionStrategyInterface
                 if ($index > 0) {
                     $groups = [self::DEFAULT_GROUP];
                 } else {
-                    $groups = array_filter($groups, 'is_string') ?: [self::DEFAULT_GROUP];
+                    $groups = array_filter($groups, is_string(...)) ?: [self::DEFAULT_GROUP];
                 }
 
                 break;
             }
 
             $groups = $groups[$path];
-            if (!array_filter($groups, 'is_string')) {
+            if (!array_filter($groups, is_string(...))) {
                 $groups += [self::DEFAULT_GROUP];
             }
         }

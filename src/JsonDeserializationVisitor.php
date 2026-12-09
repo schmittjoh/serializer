@@ -14,16 +14,6 @@ use JMS\Serializer\Visitor\DeserializationVisitorInterface;
 final class JsonDeserializationVisitor extends AbstractVisitor implements DeserializationVisitorInterface
 {
     /**
-     * @var int
-     */
-    private $options;
-
-    /**
-     * @var int
-     */
-    private $depth;
-
-    /**
      * @var \SplStack
      */
     private $objectStack;
@@ -34,12 +24,10 @@ final class JsonDeserializationVisitor extends AbstractVisitor implements Deseri
     private $currentObject;
 
     public function __construct(
-        int $options = 0,
-        int $depth = 512
+        private readonly int $options = 0,
+        private readonly int $depth = 512
     ) {
         $this->objectStack = new \SplStack();
-        $this->options = $options;
-        $this->depth = $depth;
     }
 
     /**

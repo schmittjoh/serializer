@@ -11,22 +11,10 @@ use JMS\Serializer\Metadata\PropertyMetadata;
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
  */
-final class CamelCaseNamingStrategy implements PropertyNamingStrategyInterface
+final readonly class CamelCaseNamingStrategy implements PropertyNamingStrategyInterface
 {
-    /**
-     * @var string
-     */
-    private $separator;
-
-    /**
-     * @var bool
-     */
-    private $lowerCase;
-
-    public function __construct(string $separator = '_', bool $lowerCase = true)
+    public function __construct(private string $separator = '_', private bool $lowerCase = true)
     {
-        $this->separator = $separator;
-        $this->lowerCase = $lowerCase;
     }
 
     public function translateName(PropertyMetadata $property): string

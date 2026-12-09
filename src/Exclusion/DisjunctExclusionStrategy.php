@@ -18,16 +18,10 @@ use JMS\Serializer\Metadata\PropertyMetadata;
 final class DisjunctExclusionStrategy implements ExclusionStrategyInterface
 {
     /**
-     * @var ExclusionStrategyInterface[]
-     */
-    private $delegates;
-
-    /**
      * @param ExclusionStrategyInterface[] $delegates
      */
-    public function __construct(array $delegates = [])
+    public function __construct(private array $delegates = [])
     {
-        $this->delegates = $delegates;
     }
 
     public function addStrategy(ExclusionStrategyInterface $strategy): void

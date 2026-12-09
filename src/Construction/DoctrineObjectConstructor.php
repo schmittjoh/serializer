@@ -20,45 +20,18 @@ use function is_array;
 /**
  * Doctrine object constructor for new (or existing) objects during deserialization.
  */
-final class DoctrineObjectConstructor implements ObjectConstructorInterface
+final readonly class DoctrineObjectConstructor implements ObjectConstructorInterface
 {
     public const ON_MISSING_NULL = 'null';
     public const ON_MISSING_EXCEPTION = 'exception';
     public const ON_MISSING_FALLBACK = 'fallback';
-    /**
-     * @var string
-     */
-    private $fallbackStrategy;
-
-    /**
-     * @var ManagerRegistry
-     */
-    private $managerRegistry;
-
-    /**
-     * @var ObjectConstructorInterface
-     */
-    private $fallbackConstructor;
-
-    /**
-     * @var ExpressionLanguageExclusionStrategy|null
-     */
-    private $expressionLanguageExclusionStrategy;
 
     /**
      * @param ManagerRegistry $managerRegistry     Manager registry
      * @param ObjectConstructorInterface $fallbackConstructor Fallback object constructor
      */
-    public function __construct(
-        ManagerRegistry $managerRegistry,
-        ObjectConstructorInterface $fallbackConstructor,
-        string $fallbackStrategy = self::ON_MISSING_NULL,
-        ?ExpressionLanguageExclusionStrategy $expressionLanguageExclusionStrategy = null
-    ) {
-        $this->managerRegistry = $managerRegistry;
-        $this->fallbackConstructor = $fallbackConstructor;
-        $this->fallbackStrategy = $fallbackStrategy;
-        $this->expressionLanguageExclusionStrategy = $expressionLanguageExclusionStrategy;
+    public function __construct(private ManagerRegistry $managerRegistry, private ObjectConstructorInterface $fallbackConstructor, private string $fallbackStrategy = self::ON_MISSING_NULL, private ?ExpressionLanguageExclusionStrategy $expressionLanguageExclusionStrategy = null)
+    {
     }
 
     /**
@@ -82,7 +55,7 @@ final class DoctrineObjectConstructor implements ObjectConstructorInterface
         }
 
         // Managed entity, check for proxy load
-        if (!is_array($data) && !(is_object($data) && 'SimpleXMLElement' === get_class($data))) {
+        if (!is_array($data) && !(is_object($data) && 'SimpleXMLElement' === $data::class)) {
             \assert($objectManager instanceof EntityManagerInterface || $objectManager instanceof DocumentManagerInterface);
 
             // Single identifier, load proxy
@@ -112,7 +85,7 @@ final class DoctrineObjectConstructor implements ObjectConstructorInterface
                 return $this->fallbackConstructor->construct($visitor, $metadata, $data, $type, $context);
             }
 
-            if (is_object($data) && 'SimpleXMLElement' === get_class($data)) {
+            if (is_object($data) && 'SimpleXMLElement' === $data::class) {
                 $identifierList[$name] = (string) $data->{$propertyMetadata->serializedName};
             } else {
                 $identifierList[$name] = $data[$propertyMetadata->serializedName];

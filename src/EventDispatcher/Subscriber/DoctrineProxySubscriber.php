@@ -14,22 +14,10 @@ use JMS\Serializer\EventDispatcher\EventSubscriberInterface;
 use JMS\Serializer\EventDispatcher\PreSerializeEvent;
 use ProxyManager\Proxy\LazyLoadingInterface;
 
-final class DoctrineProxySubscriber implements EventSubscriberInterface
+final readonly class DoctrineProxySubscriber implements EventSubscriberInterface
 {
-    /**
-     * @var bool
-     */
-    private $skipVirtualTypeInit;
-
-    /**
-     * @var bool
-     */
-    private $initializeExcluded;
-
-    public function __construct(bool $skipVirtualTypeInit = true, bool $initializeExcluded = false)
+    public function __construct(private bool $skipVirtualTypeInit = true, private bool $initializeExcluded = false)
     {
-        $this->skipVirtualTypeInit = $skipVirtualTypeInit;
-        $this->initializeExcluded = $initializeExcluded;
     }
 
     public function onPreSerialize(PreSerializeEvent $event): void

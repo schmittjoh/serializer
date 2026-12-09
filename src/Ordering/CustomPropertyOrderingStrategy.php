@@ -6,15 +6,11 @@ namespace JMS\Serializer\Ordering;
 
 final class CustomPropertyOrderingStrategy implements PropertyOrderingInterface
 {
-    /** @var int[] property => weight */
-    private $ordering;
-
     /**
      * @param int[] $ordering property => weight
      */
-    public function __construct(array $ordering)
+    public function __construct(private array $ordering)
     {
-        $this->ordering = $ordering;
     }
 
     /**

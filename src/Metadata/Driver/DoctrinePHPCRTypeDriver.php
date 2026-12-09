@@ -46,7 +46,7 @@ class DoctrinePHPCRTypeDriver extends AbstractDoctrineTypeDriver
         } elseif ($doctrineMetadata->hasAssociation($propertyName)) {
             try {
                 $targetEntity = $doctrineMetadata->getAssociationTargetClass($propertyName);
-            } catch (\Throwable $e) {
+            } catch (\Throwable) {
                 return;
             }
 

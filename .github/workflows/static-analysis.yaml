@@ -15,9 +15,6 @@ jobs:
       fail-fast: false
       matrix:
         php-version:
-          - "7.4"
-          - "8.0"
-          - "8.1"
           - "8.2"
           - "8.3"
           - "8.4"
@@ -35,12 +32,6 @@ jobs:
           php-version: "${{ matrix.php-version }}"
           tools: "cs2pr"
           extensions: pdo_sqlite
-
-      - name: Remove symfony/clock for PHP < 8.1
-        if: ${{ matrix.php-version < '8.1' }}
-        run: |
-          composer remove --dev symfony/clock --no-update
-          composer remove --dev twig/twig --no-update
 
       - name: Install dependencies with Composer
         uses: ramsey/composer-install@v4

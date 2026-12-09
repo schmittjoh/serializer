@@ -12,14 +12,8 @@ use JMS\Serializer\SerializerInterface;
  */
 final class SerializerRuntimeHelper
 {
-    /**
-     * @var SerializerInterface
-     */
-    protected $serializer;
-
-    public function __construct(SerializerInterface $serializer)
+    public function __construct(protected SerializerInterface $serializer)
     {
-        $this->serializer = $serializer;
     }
 
     /**

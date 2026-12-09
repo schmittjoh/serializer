@@ -18,7 +18,7 @@ final class EnumSubscriber implements EventSubscriberInterface
         }
 
         $object = $event->getObject();
-        $params = [get_class($object), $object instanceof \BackedEnum ? 'value' : 'name'];
+        $params = [$object::class, $object instanceof \BackedEnum ? 'value' : 'name'];
         $event->setType('enum', $params);
     }
 

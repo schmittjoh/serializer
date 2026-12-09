@@ -36,14 +36,8 @@ final class DefaultAccessorStrategy implements AccessorStrategyInterface
      */
     private $propertyReflectionCache = [];
 
-    /**
-     * @var ExpressionEvaluatorInterface
-     */
-    private $evaluator;
-
-    public function __construct(?ExpressionEvaluatorInterface $evaluator = null)
+    public function __construct(private readonly ?ExpressionEvaluatorInterface $evaluator = null)
     {
-        $this->evaluator = $evaluator;
     }
 
     /**
@@ -77,10 +71,6 @@ final class DefaultAccessorStrategy implements AccessorStrategyInterface
             $ref = $this->propertyReflectionCache[$metadata->class][$metadata->name] ?? null;
             if (null === $ref) {
                 $ref = new \ReflectionProperty($metadata->class, $metadata->name);
-                if (\PHP_VERSION_ID < 80100) {
-                    $ref->setAccessible(true);
-                }
-
                 $this->propertyReflectionCache[$metadata->class][$metadata->name] = $ref;
             }
 
@@ -96,7 +86,7 @@ final class DefaultAccessorStrategy implements AccessorStrategyInterface
         try {
             return $accessor($object, $metadata->name);
         } catch (\Error $e) {
-            // handle uninitialized properties in PHP >= 7.4
+            // Handle uninitialized typed properties.
             if (preg_match('/^Typed property ([\w\\\\@]+)::\$(\w+) must not be accessed before initialization$/', $e->getMessage(), $matches)) {
                 throw new UninitializedPropertyException(sprintf('Uninitialized property "%s::$%s".', $metadata->class, $metadata->name), 0, $e);
             }
@@ -124,10 +114,6 @@ final class DefaultAccessorStrategy implements AccessorStrategyInterface
             $ref = $this->propertyReflectionCache[$metadata->class][$metadata->name] ?? null;
             if (null === $ref) {
                 $ref = new \ReflectionProperty($metadata->class, $metadata->name);
-                if (\PHP_VERSION_ID < 80100) {
-                    $ref->setAccessible(true);
-                }
-
                 $this->propertyReflectionCache[$metadata->class][$metadata->name] = $ref;
             }
 

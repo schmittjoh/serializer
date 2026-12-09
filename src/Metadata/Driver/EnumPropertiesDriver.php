@@ -57,7 +57,7 @@ class EnumPropertiesDriver implements DriverInterface
                     ];
                     $propertyMetadata->setType($serializerType);
                 }
-            } catch (ReflectionException $e) {
+            } catch (ReflectionException) {
                 continue;
             }
         }

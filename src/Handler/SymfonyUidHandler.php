@@ -22,7 +22,7 @@ use Symfony\Component\Uid\UuidV6;
 use Symfony\Component\Uid\UuidV7;
 use Symfony\Component\Uid\UuidV8;
 
-final class SymfonyUidHandler implements SubscribingHandlerInterface
+final readonly class SymfonyUidHandler implements SubscribingHandlerInterface
 {
     public const FORMAT_BASE32    = 'base32';
     public const FORMAT_BASE58    = 'base58';
@@ -41,21 +41,13 @@ final class SymfonyUidHandler implements SubscribingHandlerInterface
         UuidV8::class,
     ];
 
-    /**
-     * @var string
-     * @phpstan-var self::FORMAT_*
-     */
-    private $defaultFormat;
-
-    /**
-     * @var bool
-     */
-    private $xmlCData;
-
-    public function __construct(string $defaultFormat = self::FORMAT_CANONICAL, bool $xmlCData = true)
-    {
-        $this->defaultFormat = $defaultFormat;
-        $this->xmlCData = $xmlCData;
+    public function __construct(
+        /**
+         * @phpstan-var self::FORMAT_*
+         */
+        private string $defaultFormat = self::FORMAT_CANONICAL,
+        private bool $xmlCData = true
+    ) {
     }
 
     public static function getSubscribingMethods(): array
@@ -133,26 +125,13 @@ final class SymfonyUidHandler implements SubscribingHandlerInterface
         /** @phpstan-var self::FORMAT_* $format */
         $format = $type['params'][0]['name'] ?? $this->defaultFormat;
 
-        switch ($format) {
-            case self::FORMAT_BASE32:
-                $serialized = $uid->toBase32();
-                break;
-
-            case self::FORMAT_BASE58:
-                $serialized = $uid->toBase58();
-                break;
-
-            case self::FORMAT_CANONICAL:
-                $serialized = (string) $uid;
-                break;
-
-            case self::FORMAT_RFC4122:
-                $serialized = $uid->toRfc4122();
-                break;
-
-            default:
-                throw new InvalidArgumentException(sprintf('The "%s" format is not valid.', $format));
-        }
+        $serialized = match ($format) {
+            self::FORMAT_BASE32 => $uid->toBase32(),
+            self::FORMAT_BASE58 => $uid->toBase58(),
+            self::FORMAT_CANONICAL => (string) $uid,
+            self::FORMAT_RFC4122 => $uid->toRfc4122(),
+            default => throw new InvalidArgumentException(sprintf('The "%s" format is not valid.', $format)),
+        };
 
         if ($visitor instanceof XmlSerializationVisitor && false === $this->xmlCData) {
             return $visitor->visitSimpleString($serialized, $type);
