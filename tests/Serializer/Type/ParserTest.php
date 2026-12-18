@@ -85,6 +85,26 @@ class ParserTest extends TestCase
         ];
 
         yield [
+            'Foo<-5>',
+            $type('Foo', [-5]),
+        ];
+
+        yield [
+            'Foo<+5>',
+            $type('Foo', [5]),
+        ];
+
+        yield [
+            'Foo<-5.5>',
+            $type('Foo', [-5.5]),
+        ];
+
+        yield [
+            'float<-2,\'HALF_UP\'>',
+            $type('float', [-2, 'HALF_UP']),
+        ];
+
+        yield [
             'Foo<null>',
             $type('Foo', [null]),
         ];

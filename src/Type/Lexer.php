@@ -38,7 +38,7 @@ final class Lexer extends AbstractLexer
         return [
             '[a-z][a-z_\\\\0-9]*', // identifier or qualified name
             "'(?:[^']|'')*'", // single quoted strings
-            '(?:[0-9]+(?:[\.][0-9]+)*)(?:e[+-]?[0-9]+)?', // numbers
+            '[+-]?(?:[0-9]+(?:[\.][0-9]+)*)(?:e[+-]?[0-9]+)?', // numbers
             '"(?:[^"]|"")*"', // double quoted strings
             '<',
             '>',
