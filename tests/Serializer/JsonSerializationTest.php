@@ -21,6 +21,7 @@ use JMS\Serializer\Tests\Fixtures\DiscriminatedComment;
 use JMS\Serializer\Tests\Fixtures\FirstClassMapCollection;
 use JMS\Serializer\Tests\Fixtures\ObjectWithEmptyArrayAndHash;
 use JMS\Serializer\Tests\Fixtures\ObjectWithInlineArray;
+use JMS\Serializer\Tests\Fixtures\ObjectWithNegativeFloatPrecision;
 use JMS\Serializer\Tests\Fixtures\ObjectWithObjectProperty;
 use JMS\Serializer\Tests\Fixtures\Tag;
 use JMS\Serializer\Tests\Fixtures\TypedProperties\BoolOrString;
@@ -349,6 +350,11 @@ class JsonSerializationTest extends BaseSerializationTestCase
     public function testSerializeArrayWithEmptyObject()
     {
         self::assertEquals('[{}]', $this->serialize([new \stdClass()]));
+    }
+
+    public function testFloatWithNegativePrecision()
+    {
+        self::assertEquals('{"rounded_to_hundreds":1200.0}', $this->serialize(new ObjectWithNegativeFloatPrecision(1234.567)));
     }
 
     public function testInlineArray()
