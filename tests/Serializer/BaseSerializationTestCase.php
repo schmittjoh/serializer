@@ -92,6 +92,7 @@ use JMS\Serializer\Tests\Fixtures\Node;
 use JMS\Serializer\Tests\Fixtures\ObjectUsingTypeCasting;
 use JMS\Serializer\Tests\Fixtures\ObjectWithArrayIterator;
 use JMS\Serializer\Tests\Fixtures\ObjectWithAutoDetectEnums;
+use JMS\Serializer\Tests\Fixtures\ObjectWithDefaultValues;
 use JMS\Serializer\Tests\Fixtures\ObjectWithEmptyHash;
 use JMS\Serializer\Tests\Fixtures\ObjectWithEmptyNullableAndEmptyArrays;
 use JMS\Serializer\Tests\Fixtures\ObjectWithEnums;
@@ -101,6 +102,7 @@ use JMS\Serializer\Tests\Fixtures\ObjectWithIterable;
 use JMS\Serializer\Tests\Fixtures\ObjectWithIterator;
 use JMS\Serializer\Tests\Fixtures\ObjectWithLifecycleCallbacks;
 use JMS\Serializer\Tests\Fixtures\ObjectWithNullProperty;
+use JMS\Serializer\Tests\Fixtures\ObjectWithReadonlyDefaultValue;
 use JMS\Serializer\Tests\Fixtures\ObjectWithToString;
 use JMS\Serializer\Tests\Fixtures\ObjectWithTypedArraySetter;
 use JMS\Serializer\Tests\Fixtures\ObjectWithVersionedVirtualProperties;
@@ -1861,6 +1863,93 @@ abstract class BaseSerializationTestCase extends TestCase
         self::assertSame($order, $deserializedOrder);
         self::assertEquals(new Order(new Price(12.34)), $deserializedOrder);
         self::assertInstanceOf(Price::class, $this->getField($deserializedOrder, 'cost'));
+    }
+
+    public function testOmittedPropertiesOfExistingObjectAreKept(): void
+    {
+        if (!$this->hasDeserializer()) {
+            return;
+        }
+
+        $object = new ObjectWithDefaultValues(1, 'admin', 'it', 'johnny');
+        $object->admin = true;
+
+        $deserialized = $this->deserializeIntoExistingObject('default_values_omitted', $object);
+
+        $expected = new ObjectWithDefaultValues(2, 'admin', 'it', 'johnny');
+        $expected->admin = true;
+
+        self::assertSame($object, $deserialized);
+        self::assertEquals($expected, $deserialized);
+    }
+
+    public function testPresentPropertiesOfExistingObjectAreUpdated(): void
+    {
+        if (!$this->hasDeserializer()) {
+            return;
+        }
+
+        $object = new ObjectWithDefaultValues(1, 'admin', 'it', 'johnny');
+        $object->admin = true;
+
+        $deserialized = $this->deserializeIntoExistingObject('default_values_partial', $object);
+
+        self::assertEquals(new ObjectWithDefaultValues(2, 'guest', 'it', 'johnny'), $deserialized);
+    }
+
+    public function testOmittedPropertiesOfNewObjectGetDefaults(): void
+    {
+        if (!$this->hasDeserializer()) {
+            return;
+        }
+
+        $deserialized = $this->deserialize(static::getContent('default_values_omitted'), ObjectWithDefaultValues::class);
+
+        self::assertEquals(new ObjectWithDefaultValues(2), $deserialized);
+    }
+
+    public function testOmittedReadonlyPropertyOfNewObjectGetsDefault(): void
+    {
+        if (!$this->hasDeserializer()) {
+            return;
+        }
+
+        $deserialized = $this->deserialize(static::getContent('default_values_omitted'), ObjectWithReadonlyDefaultValue::class);
+
+        self::assertEquals(new ObjectWithReadonlyDefaultValue(2), $deserialized);
+    }
+
+    public function testOmittedInitializedReadonlyPropertyIsLeftUntouched(): void
+    {
+        if (!$this->hasDeserializer()) {
+            return;
+        }
+
+        $object = new ObjectWithReadonlyDefaultValue(1, 'admin');
+
+        $deserialized = $this->deserializeIntoExistingObject('default_values_omitted', $object);
+
+        self::assertSame($object, $deserialized);
+        self::assertEquals(new ObjectWithReadonlyDefaultValue(2, 'admin'), $deserialized);
+    }
+
+    /**
+     * @param T $target
+     *
+     * @return T
+     *
+     * @template T of object
+     */
+    private function deserializeIntoExistingObject(string $contentKey, object $target): object
+    {
+        $serializer = SerializerBuilder::create()
+            ->setObjectConstructor(new InitializedObjectConstructor(new UnserializeObjectConstructor()))
+            ->build();
+
+        $context = new DeserializationContext();
+        $context->setAttribute('target', $target);
+
+        return $serializer->deserialize(static::getContent($contentKey), get_class($target), $this->getFormat(), $context);
     }
 
     public function testObjectWithNullableArrays()
