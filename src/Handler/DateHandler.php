@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JMS\Serializer\Handler;
 
+use JMS\Serializer\Exception\NonVisitableTypeException;
 use JMS\Serializer\Exception\RuntimeException;
 use JMS\Serializer\GraphNavigatorInterface;
 use JMS\Serializer\SerializationContext;
@@ -249,6 +250,8 @@ final class DateHandler implements SubscribingHandlerInterface
             return null;
         }
 
+        $this->assertValidInput($data, $type);
+
         return $this->parseDateInterval($data);
     }
 
@@ -284,6 +287,8 @@ final class DateHandler implements SubscribingHandlerInterface
      */
     private function parseDateTime($data, array $type, bool $immutable = false): \DateTimeInterface
     {
+        $this->assertValidInput($data, $type);
+
         $timezone = !empty($type['params'][1]) ? new \DateTimeZone($type['params'][1]) : $this->defaultTimezone;
         $formats = $this->getDeserializationFormats($type);
 
@@ -320,6 +325,21 @@ final class DateHandler implements SubscribingHandlerInterface
     private function parseDateTimeAsDatePoint($data, array $type): \DateTimeInterface
     {
         return DatePoint::createFromInterface($this->parseDateTime($data, $type));
+    }
+
+    /**
+     * @param mixed $data
+     * @param TypeArray $type
+     *
+     * @phpstan-assert scalar|\SimpleXMLElement|null $data
+     */
+    private function assertValidInput($data, array $type): void
+    {
+        if (null === $data || is_scalar($data) || $data instanceof \SimpleXMLElement) {
+            return;
+        }
+
+        throw NonVisitableTypeException::fromDataAndType($data, $type);
     }
 
     private function parseDateInterval(string $data): \DateInterval
