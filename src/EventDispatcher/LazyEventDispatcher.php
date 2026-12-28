@@ -8,6 +8,9 @@ use JMS\Serializer\Exception\InvalidArgumentException;
 use Psr\Container\ContainerInterface as PsrContainerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
+/**
+ * @phpstan-import-type Listener from EventDispatcher
+ */
 class LazyEventDispatcher extends EventDispatcher
 {
     /**
@@ -29,6 +32,8 @@ class LazyEventDispatcher extends EventDispatcher
 
     /**
      * {@inheritdoc}
+     *
+     * @return list<Listener>
      */
     protected function initializeListeners(string $eventName, string $loweredClass, string $format): array
     {

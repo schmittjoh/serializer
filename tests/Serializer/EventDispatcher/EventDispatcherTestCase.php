@@ -51,84 +51,111 @@ class EventDispatcherTestCase extends TestCase
         //self::assertTrue($this->dispatcher->hasListeners('baz', 'bAr', 'xml'));
     }
 
-    public function testListenersAreOrderedByPriority()
+    public function testListenersAreOrderedByPriority(): void
     {
+        /** @var list<string> $calls */
         $calls = [];
-        $this->dispatcher->addListener('foo', static function () use (&$calls) {
+        $this->dispatcher->addListener('foo', static function () use (&$calls): void {
             $calls[] = 'default';
         });
-        $this->dispatcher->addListener('foo', static function () use (&$calls) {
-            $calls[] = 'low';
-        }, null, null, null, -10);
-        $this->dispatcher->addListener('foo', static function () use (&$calls) {
+        $this->dispatcher->addListener('foo', static function () use (&$calls): void {
             $calls[] = 'high';
         }, null, null, null, 10);
+        $this->dispatcher->addListener('foo', static function () use (&$calls): void {
+            $calls[] = 'negative';
+        }, null, null, null, -10);
 
         $this->dispatch('foo');
 
-        self::assertSame(['high', 'default', 'low'], $calls);
+        self::assertSame(['negative', 'default', 'high'], $calls);
     }
 
-    public function testSubscriberPriority()
+    public function testSubscriberPriority(): void
     {
+        /** @var list<string> $calls */
         $calls = [];
-        $this->dispatcher->addSubscriber(new class ($calls) implements EventSubscriberInterface {
-            private $calls;
-
-            public function __construct(array &$calls)
-            {
-                $this->calls = &$calls;
-            }
-
-            public static function getSubscribedEvents(): array
-            {
-                return [
-                    ['event' => 'foo', 'method' => 'first'],
-                    ['event' => 'foo', 'method' => 'second', 'priority' => 5],
-                ];
-            }
-
-            public function first()
-            {
-                $this->calls[] = 'first';
-            }
-
-            public function second()
-            {
-                $this->calls[] = 'second';
-            }
-        });
+        $this->dispatcher->addSubscriber($this->createPrioritySubscriber($calls, [
+            ['event' => 'foo', 'method' => 'first'],
+            ['event' => 'foo', 'method' => 'second', 'priority' => -5],
+        ]));
 
         $this->dispatch('foo');
 
         self::assertSame(['second', 'first'], $calls);
     }
 
-    public function testPriorityRespectsClassAndFormatFilters()
+    public function testListenersAndSubscribersAreOrderedByPriorityTogether(): void
     {
+        /** @var list<string> $calls */
         $calls = [];
-        $this->dispatcher->addListener('foo', static function () use (&$calls) {
-            $calls[] = 'any';
+        $this->dispatcher->addListener('foo', static function () use (&$calls): void {
+            $calls[] = 'listener high';
+        }, null, null, null, 10);
+        $this->dispatcher->addSubscriber($this->createPrioritySubscriber($calls, [
+            ['event' => 'foo', 'method' => 'first'],
+            ['event' => 'foo', 'method' => 'second', 'priority' => -5],
+        ]));
+        $this->dispatcher->addListener('foo', static function () use (&$calls): void {
+            $calls[] = 'listener default';
         });
-        $this->dispatcher->addListener('foo', static function () use (&$calls) {
-            $calls[] = 'xml';
-        }, null, 'xml', null, 10);
-        $this->dispatcher->addListener('foo', static function () use (&$calls) {
-            $calls[] = 'json';
-        }, null, 'json', null, 1);
 
         $this->dispatch('foo');
 
-        self::assertSame(['json', 'any'], $calls);
+        self::assertSame(['second', 'first', 'listener default', 'listener high'], $calls);
     }
 
-    public function testListenersWithoutPriorityElementAreSupported()
+    public function testListenersWithEqualPriorityKeepRegistrationOrder(): void
     {
+        /** @var list<string> $calls */
+        $calls = [];
+        foreach (['a', 'b', 'c'] as $name) {
+            $this->dispatcher->addListener('foo', static function () use (&$calls, $name): void {
+                $calls[] = $name;
+            }, null, null, null, 1);
+        }
+
+        $this->dispatcher->addListener('foo', static function () use (&$calls): void {
+            $calls[] = 'default';
+        });
+
+        $this->dispatch('foo');
+
+        self::assertSame(['default', 'a', 'b', 'c'], $calls);
+    }
+
+    public function testPriorityRespectsClassAndFormatFilters(): void
+    {
+        /** @var list<string> $calls */
+        $calls = [];
+        $this->dispatcher->addListener('foo', static function () use (&$calls): void {
+            $calls[] = 'any';
+        });
+        $this->dispatcher->addListener('foo', static function () use (&$calls): void {
+            $calls[] = 'xml';
+        }, null, 'xml', null, -20);
+        $this->dispatcher->addListener('foo', static function () use (&$calls): void {
+            $calls[] = 'other class';
+        }, 'Bar', null, null, -10);
+        $this->dispatcher->addListener('foo', static function () use (&$calls): void {
+            $calls[] = 'class';
+        }, 'Foo', null, null, -1);
+        $this->dispatcher->addListener('foo', static function () use (&$calls): void {
+            $calls[] = 'json';
+        }, null, 'json', null, -5);
+
+        $this->dispatch('foo');
+
+        self::assertSame(['json', 'class', 'any'], $calls);
+    }
+
+    public function testListenersWithoutPriorityElementAreSupported(): void
+    {
+        /** @var list<string> $calls */
         $calls = [];
         $this->dispatcher->setListeners([
             'foo' => [
                 [
-                    static function () use (&$calls) {
+                    static function () use (&$calls): void {
                         $calls[] = 'legacy';
                     },
                     null,
@@ -137,9 +164,9 @@ class EventDispatcherTestCase extends TestCase
                 ],
             ],
         ]);
-        $this->dispatcher->addListener('foo', static function () use (&$calls) {
+        $this->dispatcher->addListener('foo', static function () use (&$calls): void {
             $calls[] = 'prioritized';
-        }, null, null, null, 1);
+        }, null, null, null, -1);
 
         $this->dispatch('foo');
 
@@ -283,6 +310,38 @@ class EventDispatcherTestCase extends TestCase
                 [[$subscriber, 'bar'], 'foo', null, null, 0],
             ],
         ], $listenersReflection->getValue($this->dispatcher));
+    }
+
+    /**
+     * @param list<string> $calls
+     * @param list<array{event: string, method: string, priority?: int}> $events
+     */
+    private function createPrioritySubscriber(array &$calls, array $events): EventSubscriberInterface
+    {
+        MockSubscriber::$events = $events;
+
+        return new class ($calls) extends MockSubscriber {
+            /** @var list<string> */
+            private array $calls;
+
+            /**
+             * @param list<string> $calls
+             */
+            public function __construct(array &$calls)
+            {
+                $this->calls = &$calls;
+            }
+
+            public function first(): void
+            {
+                $this->calls[] = 'first';
+            }
+
+            public function second(): void
+            {
+                $this->calls[] = 'second';
+            }
+        };
     }
 
     protected function setUp(): void

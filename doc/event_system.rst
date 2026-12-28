@@ -23,7 +23,7 @@ on the other hand, can be simple callables and do not require a dedicated class.
                     'method' => 'onPreSerialize',
                     'class' => 'AppBundle\\Entity\\SpecificClass', // if no class, subscribe to every serialization
                     'format' => 'json', // optional format
-                    'priority' => 0, // optional priority, listeners with a higher priority run first (default 0)
+                    'priority' => 0, // optional priority, lower runs first (default 0)
                 ),
             );
         }
@@ -45,6 +45,24 @@ on the other hand, can be simple callables and do not require a dedicated class.
             $dispatcher->addSubscriber(new MyEventSubscriber());
         })
     ;
+
+Priority
+~~~~~~~~
+Listeners and subscribers can have an integer priority, which defines the order in which they are called.
+**A lower priority runs first.** The default is ``0``, negative values are allowed, and entries with equal
+priority run in the order in which they were registered.
+
+.. note ::
+
+    This is the opposite of Symfony's event dispatcher, where a higher priority runs first.
+    It is the same order as in JMSSerializerBundle.
+
+Subscribers set it with the ``priority`` key, as shown above. For listeners, pass it as the last argument
+of ``EventDispatcher::addListener()``:
+
+.. code-block :: php
+
+    $dispatcher->addListener('serializer.pre_serialize', $listener, null, null, null, -10);
 
 Events
 ------

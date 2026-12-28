@@ -1,6 +1,8 @@
 Unreleased
 ==========
 
+- The `priority` of event subscribers is now respected (it was previously ignored). A lower priority runs first, the default is `0`
+- `EventDispatcher::addListener()` has a new `int $priority = 0` argument. Classes that override this method must add it
 - The minimum supported PHP version is now 8.0
 - Use symfony/cache for FileSystem cache implementation instead of doctrine/cache
 - Deprecated the `@ReadOnly` annotation due to `readonly` becoming a keyword in PHP 8.1, use the `@ReadOnlyProperty` annotation instead

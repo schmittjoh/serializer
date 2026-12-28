@@ -13,18 +13,22 @@ use JMS\Serializer\Exception\InvalidArgumentException;
  * events for certain classes. It is not a general purpose event dispatcher.
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
+ *
+ * A listener entry is [callable or [service id, method], class, format, interface, priority], the priority being optional.
+ *
+ * @phpstan-type Listener array{0: callable|array{object|string, string}, 1: string|null, 2: string|null, 3: string|null, 4?: int}
  */
 class EventDispatcher implements EventDispatcherInterface
 {
     /**
-     * @var array
+     * @var array<string, list<Listener>>
      */
     private $listeners = [];
 
     /**
      * ClassListeners cache
      *
-     * @var array
+     * @var array<string, array<string, array<string, list<Listener>>>>
      */
     private $classListeners = [];
 
@@ -36,7 +40,7 @@ class EventDispatcher implements EventDispatcherInterface
     /**
      * Sets the listeners.
      *
-     * @param array $listeners
+     * @param array<string, list<Listener>> $listeners
      */
     public function setListeners(array $listeners): void
     {
@@ -46,6 +50,8 @@ class EventDispatcher implements EventDispatcherInterface
 
     /**
      * @internal Used for profiling
+     *
+     * @return array<string, list<Listener>>
      */
     public function getListeners(): array
     {
@@ -54,6 +60,9 @@ class EventDispatcher implements EventDispatcherInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param callable|array{object|string, string} $callable
+     * @param int $priority listeners with a lower priority run first
      */
     public function addListener(string $eventName, $callable, ?string $class = null, ?string $format = null, ?string $interface = null, int $priority = 0): void
     {
@@ -115,7 +124,7 @@ class EventDispatcher implements EventDispatcherInterface
     }
 
     /**
-     * @return array An array of listeners
+     * @return list<Listener> the matching listeners, ordered by priority
      */
     protected function initializeListeners(string $eventName, string $loweredClass, string $format): array
     {
@@ -132,16 +141,8 @@ class EventDispatcher implements EventDispatcherInterface
             $listeners[] = $listener;
         }
 
-        // Listeners with a higher priority run first. The sort is skipped when no priority is used,
-        // to keep the registration order untouched.
-        foreach ($listeners as $listener) {
-            if (0 !== ($listener[4] ?? 0)) {
-                usort($listeners, static function (array $a, array $b): int {
-                    return ($b[4] ?? 0) <=> ($a[4] ?? 0);
-                });
-                break;
-            }
-        }
+        // Lower priority runs first. The sort is stable, so equal priorities keep the registration order.
+        usort($listeners, static fn (array $a, array $b): int => ($a[4] ?? 0) <=> ($b[4] ?? 0));
 
         return $listeners;
     }
