@@ -19,6 +19,7 @@ class ObjectWithDefaultValues
     public $nickname;
 
     /**
+     * @param string      $locale
      * @param string|null $nickname
      */
     public function __construct(
