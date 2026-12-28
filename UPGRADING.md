@@ -6,6 +6,7 @@ Unreleased
 - Deprecated the `@ReadOnly` annotation due to `readonly` becoming a keyword in PHP 8.1, use the `@ReadOnlyProperty` annotation instead
 - Doctrine type `decimal` is now correctly mapped to `string` instead of `float`
 - `@var/param list<T>` is now mapped to `list<T>` type instead of `array<int, T>`
+- Deserializing into an existing object no longer resets the properties omitted by the payload to their default values
 
 From 3.x to 3.30.0
 ==================

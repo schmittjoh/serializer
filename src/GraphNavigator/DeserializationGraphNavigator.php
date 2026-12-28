@@ -22,6 +22,7 @@ use JMS\Serializer\GraphNavigator;
 use JMS\Serializer\GraphNavigatorInterface;
 use JMS\Serializer\Handler\HandlerRegistryInterface;
 use JMS\Serializer\Metadata\ClassMetadata;
+use JMS\Serializer\Metadata\PropertyMetadata;
 use JMS\Serializer\NullAwareVisitorInterface;
 use JMS\Serializer\Type\Type;
 use JMS\Serializer\Visitor\DeserializationVisitorInterface;
@@ -58,6 +59,11 @@ final class DeserializationGraphNavigator extends GraphNavigator implements Grap
      * @var EventDispatcherInterface
      */
     private $dispatcher;
+
+    /**
+     * @var array<string, array<string, \ReflectionProperty>> indexed by class name and property name
+     */
+    private array $propertyReflectionCache = [];
 
     public function __construct(
         private readonly MetadataFactoryInterface $metadataFactory,
@@ -196,7 +202,7 @@ final class DeserializationGraphNavigator extends GraphNavigator implements Grap
                         $v = $this->visitor->visitProperty($propertyMetadata, $data);
                         $this->accessor->setValue($object, $v, $propertyMetadata, $this->context);
                     } catch (NotAcceptableException) {
-                        if (true === $propertyMetadata->hasDefault) {
+                        if (true === $propertyMetadata->hasDefault && !$this->hasValue($object, $propertyMetadata)) {
                             $cloned = clone $propertyMetadata;
                             $cloned->setter = null;
                             $this->accessor->setValue($object, $cloned->defaultValue, $cloned, $this->context);
@@ -211,6 +217,18 @@ final class DeserializationGraphNavigator extends GraphNavigator implements Grap
 
                 return $rs;
         }
+    }
+
+    /**
+     * Untyped properties are always initialized for PHP, so a null one is considered as not having a value.
+     */
+    private function hasValue(object $object, PropertyMetadata $metadata): bool
+    {
+        $reflection = $this->propertyReflectionCache[$metadata->class][$metadata->name]
+            ??= new \ReflectionProperty($metadata->class, $metadata->name);
+
+        return $reflection->isInitialized($object)
+            && ($reflection->hasType() || null !== $reflection->getValue($object));
     }
 
     /**

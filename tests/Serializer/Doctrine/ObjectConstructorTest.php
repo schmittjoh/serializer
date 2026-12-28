@@ -45,9 +45,9 @@ use JMS\Serializer\SerializerInterface;
 use JMS\Serializer\Tests\Fixtures\Doctrine\Embeddable\BlogPostSeo;
 use JMS\Serializer\Tests\Fixtures\Doctrine\Entity\Author;
 use JMS\Serializer\Tests\Fixtures\Doctrine\Entity\AuthorExcludedId;
-use JMS\Serializer\Tests\Fixtures\Doctrine\Entity\UserWithPropertyDefault;
 use JMS\Serializer\Tests\Fixtures\Doctrine\Entity\UserInterface;
 use JMS\Serializer\Tests\Fixtures\Doctrine\Entity\UserWithConstructorDefault;
+use JMS\Serializer\Tests\Fixtures\Doctrine\Entity\UserWithPropertyDefault;
 use JMS\Serializer\Tests\Fixtures\Doctrine\IdentityFields\Server;
 use JMS\Serializer\Tests\Fixtures\Doctrine\PersistentCollection\App;
 use JMS\Serializer\Tests\Fixtures\Doctrine\PersistentCollection\SmartPhone;
@@ -474,6 +474,8 @@ class ObjectConstructorTest extends TestCase
     /**
      * Test for issue #1610: default values should not overwrite existing entity properties
      * when deserializing partial payloads with DoctrineObjectConstructor
+     *
+     * @dataProvider partialDeserializationDoesNotOverwriteExistingEntityPropertiesWithDefaults
      */
     #[DataProvider('partialDeserializationDoesNotOverwriteExistingEntityPropertiesWithDefaults')]
     public function testPartialDeserializationDoesNotOverwriteExistingEntityPropertiesWithDefaults(UserInterface $user): void
@@ -492,7 +494,7 @@ class ObjectConstructorTest extends TestCase
         // This simulates receiving a nested object reference like {"author": {"id": 1}}
         $jsonData = json_encode(['id' => $user->getId()]);
         $userDeserialized = $serializer->deserialize($jsonData, get_class($user), 'json');
-        assert($userDeserialized instanceof UserWithPropertyDefault);
+        self::assertInstanceOf(get_class($user), $userDeserialized);
 
         // The user should be fetched from the database and its properties should remain unchanged
         // The admin property should still be true, not reset to the default value of false
@@ -500,6 +502,32 @@ class ObjectConstructorTest extends TestCase
         self::assertTrue($userDeserialized->isAdmin(), 'Admin property should not be reset to default value when deserializing partial payload');
     }
 
+    /**
+     * @dataProvider partialDeserializationDoesNotOverwriteExistingEntityPropertiesWithDefaults
+     */
+    #[DataProvider('partialDeserializationDoesNotOverwriteExistingEntityPropertiesWithDefaults')]
+    public function testDeserializationUpdatesExistingEntityPropertiesPresentInThePayload(UserInterface $user): void
+    {
+        $serializer = $this->createSerializerWithDoctrineObjectConstructor();
+
+        $em = $this->registry->getManager();
+        assert($em instanceof EntityManager);
+
+        $em->persist($user);
+        $em->flush();
+        $em->clear();
+
+        $jsonData = json_encode(['id' => $user->getId(), 'admin' => false]);
+        $userDeserialized = $serializer->deserialize($jsonData, get_class($user), 'json');
+
+        self::assertInstanceOf(get_class($user), $userDeserialized);
+        self::assertSame($user->getUsername(), $userDeserialized->getUsername());
+        self::assertFalse($userDeserialized->isAdmin());
+    }
+
+    /**
+     * @return list<array{UserInterface}>
+     */
     public static function partialDeserializationDoesNotOverwriteExistingEntityPropertiesWithDefaults(): array
     {
         return [

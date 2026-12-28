@@ -25,17 +25,17 @@ class UserWithConstructorDefault implements UserInterface
     #[ORM\Column('username', Types::STRING)]
     private string $username;
 
-    /**
-     * @ORM\Column(type="boolean")
-     */
-    #[ORM\Column('admin', Types::BOOLEAN)]
-    private bool $admin;
-
-    public function __construct(int $id, string $username, bool $admin = false)
-    {
+    public function __construct(
+        int $id,
+        string $username,
+        /**
+         * @ORM\Column(type="boolean")
+         */
+        #[ORM\Column('admin', Types::BOOLEAN)]
+        private bool $admin = false,
+    ) {
         $this->id = $id;
         $this->username = $username;
-        $this->admin = $admin;
     }
 
     public function getId(): int
