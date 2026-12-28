@@ -230,7 +230,7 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
                 [$keyType, $entryType] = $type['params'];
                 $result = [];
 
-                $nodes = $data->children($namespace)->$entryName;
+                $nodes = $data->children($namespace)->{$entryName};
                 foreach ($nodes as $v) {
                     $attrs = $v->attributes();
                     if (!isset($attrs[$this->currentMetadata->xmlKeyAttribute])) {
@@ -329,14 +329,14 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
             } elseif ($metadata->xmlNamespace) {
                 // Element in a specific namespace URI
                 $childrenInNs = $data->children($metadata->xmlNamespace);
-                if (isset($childrenInNs->$elementName)) {
-                    $childDataNode = $childrenInNs->$elementName;
+                if (isset($childrenInNs->{$elementName})) {
+                    $childDataNode = $childrenInNs->{$elementName};
                 }
             } else {
                 // xmlNamespace is null: element in default namespace (or no namespace if no default is active)
                 $childrenInDefaultOrNoNs = $data->children(null);
-                if (isset($childrenInDefaultOrNoNs->$elementName)) {
-                    $childDataNode = $childrenInDefaultOrNoNs->$elementName;
+                if (isset($childrenInDefaultOrNoNs->{$elementName})) {
+                    $childDataNode = $childrenInDefaultOrNoNs->{$elementName};
                 }
             }
 
@@ -375,7 +375,7 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
         if ($metadata->xmlCollection) {
             $enclosingElem = $data;
             if (!$metadata->xmlCollectionInline) {
-                $enclosingElem = $data->children($metadata->xmlNamespace)->$name;
+                $enclosingElem = $data->children($metadata->xmlNamespace)->{$name};
             }
 
             $this->setCurrentMetadata($metadata);
@@ -390,7 +390,7 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
         }
 
         if ($metadata->xmlNamespace) {
-            $node = $data->children($metadata->xmlNamespace)->$name;
+            $node = $data->children($metadata->xmlNamespace)->{$name};
             if (!$node->count()) {
                 throw new NotAcceptableException();
             }

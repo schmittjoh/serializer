@@ -79,7 +79,7 @@ final class DefaultAccessorStrategy implements AccessorStrategyInterface
 
         $accessor = $this->readAccessors[$metadata->class] ?? null;
         if (null === $accessor) {
-            $accessor = \Closure::bind(static fn ($o, $name) => $o->$name, null, $metadata->class);
+            $accessor = \Closure::bind(static fn ($o, $name) => $o->{$name}, null, $metadata->class);
             $this->readAccessors[$metadata->class] = $accessor;
         }
 
@@ -125,7 +125,7 @@ final class DefaultAccessorStrategy implements AccessorStrategyInterface
         $accessor = $this->writeAccessors[$metadata->class] ?? null;
         if (null === $accessor) {
             $accessor = \Closure::bind(static function ($o, $name, $value): void {
-                $o->$name = $value;
+                $o->{$name} = $value;
             }, null, $metadata->class);
             $this->writeAccessors[$metadata->class] = $accessor;
         }
