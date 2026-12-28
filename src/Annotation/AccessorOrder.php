@@ -28,8 +28,13 @@ final class AccessorOrder implements SerializerAttribute
      */
     public $custom = [];
 
+    /**
+     * @param array{value?: string, order?: string, custom?: list<string>}|string $values
+     * @param list<string> $custom
+     */
     public function __construct($values = [], ?string $order = null, array $custom = [])
     {
+        $this->assertOnlyFirstArgumentIsPositional($values, $order, "custom: ['name', 'id']");
         $this->loadAnnotationParameters(get_defined_vars());
     }
 }
