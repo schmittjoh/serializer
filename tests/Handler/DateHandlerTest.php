@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace JMS\Serializer\Tests\Handler;
 
-use JMS\Serializer\Exception\RuntimeException;
+use JMS\Serializer\Exception\NonVisitableTypeException;
 use JMS\Serializer\Handler\DateHandler;
 use JMS\Serializer\JsonDeserializationVisitor;
 use JMS\Serializer\SerializationContext;
+use JMS\Serializer\SerializerBuilder;
 use JMS\Serializer\Visitor\DeserializationVisitorInterface;
 use JMS\Serializer\Visitor\SerializationVisitorInterface;
 use JMS\Serializer\XmlDeserializationVisitor;
@@ -94,33 +95,73 @@ class DateHandlerTest extends TestCase
         self::assertNull($this->handler->deserializeDateTimeFromJson($visitor, '', $type));
     }
 
-    public static function getNonScalarJsonDeserializationMethods()
+    /**
+     * @return iterable<string, array{string, class-string}>
+     */
+    public static function getJsonDeserializationMethods(): iterable
     {
-        return [
-            ['deserializeDateTimeFromJson', 'datetime', ['x']],
-            ['deserializeDateTimeFromJson', 'datetime', []],
-            ['deserializeDateTimeImmutableFromJson', 'datetime', ['x']],
-            ['deserializeDateTimeImmutableFromJson', 'datetime', []],
-            ['deserializeDateIntervalFromJson', 'dateinterval', ['x']],
-            ['deserializeDateIntervalFromJson', 'dateinterval', []],
-            ['deserializeSymfonyComponentClockDatePointFromJson', 'datetime', ['x']],
-            ['deserializeSymfonyComponentClockDatePointFromJson', 'datetime', []],
-        ];
+        yield 'DateTime' => ['deserializeDateTimeFromJson', \DateTime::class];
+        yield 'DateTimeImmutable' => ['deserializeDateTimeImmutableFromJson', \DateTimeImmutable::class];
+        yield 'DateInterval' => ['deserializeDateIntervalFromJson', \DateInterval::class];
+        yield 'DatePoint' => ['deserializeSymfonyComponentClockDatePointFromJson', DatePoint::class];
     }
 
     /**
-     * @dataProvider getNonScalarJsonDeserializationMethods
+     * @param class-string $typeName
+     *
+     * @dataProvider getJsonDeserializationMethods
      */
-    #[DataProvider('getNonScalarJsonDeserializationMethods')]
-    public function testNonScalarJsonDataIsRejected(string $method, string $kind, array $data)
+    #[DataProvider('getJsonDeserializationMethods')]
+    public function testNonEmptyArrayIsRejected(string $method, string $typeName): void
+    {
+        if (DatePoint::class === $typeName && !class_exists(DatePoint::class)) {
+            self::markTestSkipped('Symfony Clock component is not available');
+        }
+
+        $visitor = new JsonDeserializationVisitor();
+
+        $this->expectException(NonVisitableTypeException::class);
+        $this->expectExceptionMessage(sprintf('Type array cannot be visited as %s', $typeName));
+
+        $this->handler->{$method}($visitor, ['x'], ['name' => $typeName, 'params' => []]);
+    }
+
+    /**
+     * @return iterable<string, array{string, class-string, array{}|int|string|null}>
+     */
+    public static function getEmptyJsonValues(): iterable
+    {
+        foreach (self::getJsonDeserializationMethods() as $name => [$method, $typeName]) {
+            yield $name . ' empty array' => [$method, $typeName, []];
+            yield $name . ' null' => [$method, $typeName, null];
+            yield $name . ' empty string' => [$method, $typeName, ''];
+            yield $name . ' string zero' => [$method, $typeName, '0'];
+            yield $name . ' integer zero' => [$method, $typeName, 0];
+        }
+    }
+
+    /**
+     * @param class-string $typeName
+     * @param array{}|int|string|null $data
+     *
+     * @dataProvider getEmptyJsonValues
+     */
+    #[DataProvider('getEmptyJsonValues')]
+    public function testEmptyValueReturnsNull(string $method, string $typeName, $data): void
     {
         $visitor = new JsonDeserializationVisitor();
-        $type = ['name' => 'DateTime', 'params' => ['Y-m-d']];
 
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(sprintf('Invalid %s, expected a string or an integer, "array" given.', $kind));
+        self::assertNull($this->handler->{$method}($visitor, $data, ['name' => $typeName, 'params' => []]));
+    }
 
-        $this->handler->{$method}($visitor, $data, $type);
+    public function testDeserializingArrayAsDateThroughSerializerIsRejected(): void
+    {
+        $serializer = SerializerBuilder::create()->build();
+
+        $this->expectException(NonVisitableTypeException::class);
+        $this->expectExceptionMessage('Type array cannot be visited as DateTime');
+
+        $serializer->deserialize('{"date": ["x"]}', 'array<string, DateTime>', 'json');
     }
 
     public function testXmlElementIsStillAccepted()

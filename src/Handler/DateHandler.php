@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JMS\Serializer\Handler;
 
+use JMS\Serializer\Exception\NonVisitableTypeException;
 use JMS\Serializer\Exception\RuntimeException;
 use JMS\Serializer\GraphNavigatorInterface;
 use JMS\Serializer\SerializationContext;
@@ -219,8 +220,6 @@ final class DateHandler implements SubscribingHandlerInterface
      */
     public function deserializeDateTimeFromJson(DeserializationVisitorInterface $visitor, $data, array $type): ?\DateTimeInterface
     {
-        $this->assertValidInput($data, 'datetime');
-
         if (empty($data)) {
             return null;
         }
@@ -234,8 +233,6 @@ final class DateHandler implements SubscribingHandlerInterface
      */
     public function deserializeDateTimeImmutableFromJson(DeserializationVisitorInterface $visitor, $data, array $type): ?\DateTimeInterface
     {
-        $this->assertValidInput($data, 'datetime');
-
         if (empty($data)) {
             return null;
         }
@@ -249,11 +246,11 @@ final class DateHandler implements SubscribingHandlerInterface
      */
     public function deserializeDateIntervalFromJson(DeserializationVisitorInterface $visitor, $data, array $type): ?\DateInterval
     {
-        $this->assertValidInput($data, 'dateinterval');
-
         if (empty($data)) {
             return null;
         }
+
+        $this->assertValidInput($data, $type);
 
         return $this->parseDateInterval($data);
     }
@@ -277,8 +274,6 @@ final class DateHandler implements SubscribingHandlerInterface
      */
     public function deserializeSymfonyComponentClockDatePointFromJson(DeserializationVisitorInterface $visitor, $data, array $type): ?\DateTimeInterface
     {
-        $this->assertValidInput($data, 'datetime');
-
         if (empty($data)) {
             return null;
         }
@@ -292,7 +287,7 @@ final class DateHandler implements SubscribingHandlerInterface
      */
     private function parseDateTime($data, array $type, bool $immutable = false): \DateTimeInterface
     {
-        $this->assertValidInput($data, 'datetime');
+        $this->assertValidInput($data, $type);
 
         $timezone = !empty($type['params'][1]) ? new \DateTimeZone($type['params'][1]) : $this->defaultTimezone;
         $formats = $this->getDeserializationFormats($type);
@@ -334,14 +329,17 @@ final class DateHandler implements SubscribingHandlerInterface
 
     /**
      * @param mixed $data
+     * @param TypeArray $type
+     *
+     * @phpstan-assert scalar|\SimpleXMLElement|null $data
      */
-    private function assertValidInput($data, string $kind): void
+    private function assertValidInput($data, array $type): void
     {
         if (null === $data || is_scalar($data) || $data instanceof \SimpleXMLElement) {
             return;
         }
 
-        throw new RuntimeException(sprintf('Invalid %s, expected a string or an integer, "%s" given.', $kind, get_debug_type($data)));
+        throw NonVisitableTypeException::fromDataAndType($data, $type);
     }
 
     private function parseDateInterval(string $data): \DateInterval
