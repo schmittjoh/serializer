@@ -53,6 +53,13 @@ abstract class Context
     /** @var \SplStack */
     private $metadataStack;
 
+    /**
+     * Path key of the class at a metadata stack level, see getCurrentPathKey().
+     *
+     * @var array<int, array{object, string}> class metadata the key was computed for, key
+     */
+    private $pathKeys = [];
+
     public function __construct()
     {
         $this->metadataStack = new \SplStack();
@@ -69,6 +76,7 @@ abstract class Context
         $this->navigator = $navigator;
         $this->metadataFactory = $factory;
         $this->metadataStack = new \SplStack();
+        $this->pathKeys = [];
 
         if (isset($this->attributes['groups'])) {
             $this->addExclusionStrategy(new GroupsExclusionStrategy($this->attributes['groups']));
@@ -231,6 +239,10 @@ abstract class Context
     {
         $metadata = $this->metadataStack->pop();
 
+        if ($this->pathKeys) {
+            unset($this->pathKeys[$this->metadataStack->count() + 1]);
+        }
+
         if (!$metadata instanceof ClassMetadata) {
             throw new RuntimeException('Context metadataStack not working well');
         }
@@ -255,6 +267,53 @@ abstract class Context
         }
 
         return $paths;
+    }
+
+    /**
+     * Returns a key identifying the result of getCurrentPath(), different paths have different keys.
+     *
+     * The key is cached per class on the stack, as it is the same for all the properties of an object.
+     *
+     * @internal
+     */
+    public function getCurrentPathKey(): string
+    {
+        $stack = $this->metadataStack;
+        $level = $stack->count();
+        if (0 === $level) {
+            return '';
+        }
+
+        $top = $stack->top();
+        $cached = $this->pathKeys[$level] ?? null;
+        if (null !== $cached && $cached[0] === $top) {
+            return $cached[1];
+        }
+
+        // Only present if the stack was changed through getMetadataStack()
+        unset($this->pathKeys[$level + 1]);
+
+        $key = '';
+        for ($offset = 0; $offset < $level; $offset++) {
+            $metadata = 0 === $offset ? $top : $stack->offsetGet($offset);
+            $cached = $this->pathKeys[$level - $offset] ?? null;
+            if (null !== $cached && $cached[0] === $metadata) {
+                $key = $cached[1] . $key;
+
+                break;
+            }
+
+            if ($metadata instanceof PropertyMetadata) {
+                // The length prefix keeps keys unambiguous whatever characters the names contain
+                $key = strlen($metadata->name) . ':' . $metadata->name . $key;
+            }
+        }
+
+        if (!$top instanceof PropertyMetadata) {
+            $this->pathKeys[$level] = [$top, $key];
+        }
+
+        return $key;
     }
 
     abstract public function getDepth(): int;

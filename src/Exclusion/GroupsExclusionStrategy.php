@@ -22,6 +22,11 @@ final class GroupsExclusionStrategy implements ExclusionStrategyInterface
      */
     private $nestedGroups = false;
 
+    /**
+     * @var array<string, array> nested groups by path key
+     */
+    private $groupsByPath = [];
+
     public function __construct(array $groups)
     {
         if (empty($groups)) {
@@ -91,7 +96,11 @@ final class GroupsExclusionStrategy implements ExclusionStrategyInterface
             return array_keys($this->groups);
         }
 
-        $paths = $navigatorContext->getCurrentPath();
+        return $this->groupsByPath[$navigatorContext->getCurrentPathKey()] ??= $this->getGroupsForPath($navigatorContext->getCurrentPath());
+    }
+
+    private function getGroupsForPath(array $paths): array
+    {
         $groups = $this->groups;
         foreach ($paths as $index => $path) {
             if (!array_key_exists($path, $groups)) {
