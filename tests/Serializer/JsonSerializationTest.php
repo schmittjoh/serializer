@@ -23,6 +23,7 @@ use JMS\Serializer\Tests\Fixtures\ObjectWithEmptyArrayAndHash;
 use JMS\Serializer\Tests\Fixtures\ObjectWithInlineArray;
 use JMS\Serializer\Tests\Fixtures\ObjectWithNegativeFloatPrecision;
 use JMS\Serializer\Tests\Fixtures\ObjectWithObjectProperty;
+use JMS\Serializer\Tests\Fixtures\ObjectWithOptionalProperties;
 use JMS\Serializer\Tests\Fixtures\Tag;
 use JMS\Serializer\Tests\Fixtures\TypedProperties\BoolOrString;
 use JMS\Serializer\Tests\Fixtures\TypedProperties\ComplexDiscriminatedUnion;
@@ -620,6 +621,102 @@ class JsonSerializationTest extends BaseSerializationTestCase
     public function testTypeHintedArrayAndStdClassSerialization(array $array, string $expected, ?SerializationContext $context = null)
     {
         self::assertEquals($expected, $this->serialize($array, $context));
+    }
+
+    public function testMissingKeysLeavePropertiesUntouched(): void
+    {
+        $json = '{"id":1,"parent":{"title":"parent"},"children":[{"id":2},{},{"description":"child","children":[{"rating":5}]}]}';
+
+        // The second run checks that no state is carried over between calls.
+        for ($i = 0; $i < 2; $i++) {
+            $object = $this->deserialize($json, ObjectWithOptionalProperties::class);
+
+            self::assertSame(1, $object->id);
+            self::assertMissingKeysUntouched($object);
+
+            self::assertSame('parent', $object->parent->title);
+            self::assertNull($object->parent->id);
+            self::assertSame('anonymous', $object->parent->author);
+            self::assertSame([], $object->parent->children);
+
+            self::assertCount(3, $object->children);
+            self::assertSame(2, $object->children[0]->id);
+            self::assertMissingKeysUntouched($object->children[0]);
+            self::assertNull($object->children[1]->id);
+            self::assertMissingKeysUntouched($object->children[1]);
+            self::assertSame('child', $object->children[2]->description);
+            self::assertSame(5, $object->children[2]->children[0]->rating);
+            self::assertMissingKeysUntouched($object->children[2]->children[0]);
+        }
+    }
+
+    public function testExplicitNullDiffersFromMissingKey(): void
+    {
+        $object = $this->deserialize('{"title":null,"author":null}', ObjectWithOptionalProperties::class);
+
+        self::assertNull($object->title);
+        self::assertNull($object->author);
+        self::assertSame('draft', $object->status);
+    }
+
+    /**
+     * @dataProvider getDeserializationMethods
+     */
+    #[DataProvider('getDeserializationMethods')]
+    public function testMissingKeysDoNotRetainInput(string $method, bool $fail): void
+    {
+        $previous = ini_set('zend.exception_ignore_args', '0');
+        gc_collect_cycles();
+        gc_disable();
+
+        try {
+            $this->deserializeLargeInput($method, $fail, 1);
+            $before = memory_get_usage();
+            $this->deserializeLargeInput($method, $fail, 5000000);
+
+            self::assertLessThan(1000000, memory_get_usage() - $before);
+        } finally {
+            gc_enable();
+            ini_set('zend.exception_ignore_args', $previous);
+        }
+    }
+
+    public static function getDeserializationMethods(): iterable
+    {
+        yield 'deserialize' => ['deserialize', false];
+        yield 'failing deserialize' => ['deserialize', true];
+        yield 'fromArray' => ['fromArray', false];
+        yield 'failing fromArray' => ['fromArray', true];
+    }
+
+    private function deserializeLargeInput(string $method, bool $fail, int $size): void
+    {
+        $data = ['unknown' => str_repeat('x', $size)];
+        if ($fail) {
+            // Fails after the first missing keys have been handled.
+            $data['children'] = 'invalid';
+        }
+
+        $failed = false;
+        try {
+            if ('fromArray' === $method) {
+                $this->serializer->fromArray($data, ObjectWithOptionalProperties::class);
+            } else {
+                $this->serializer->deserialize(json_encode($data), ObjectWithOptionalProperties::class, 'json');
+            }
+        } catch (RuntimeException) {
+            $failed = true;
+        }
+
+        self::assertSame($fail, $failed);
+    }
+
+    private static function assertMissingKeysUntouched(ObjectWithOptionalProperties $object): void
+    {
+        self::assertSame('untitled', $object->title);
+        self::assertSame('draft', $object->status);
+        self::assertSame('anonymous', $object->author);
+        self::assertFalse((new \ReflectionProperty($object, 'description'))->isInitialized($object));
     }
 
     protected function getFormat()
