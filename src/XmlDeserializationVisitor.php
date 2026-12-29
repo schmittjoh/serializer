@@ -207,9 +207,7 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
         if (null === $namespace && $this->objectMetadataStack->count()) {
             $classMetadata = $this->objectMetadataStack->top();
             $namespace = $classMetadata->xmlNamespaces[''] ?? $namespace;
-            if (null === $namespace) {
-                $namespace = $this->getDefaultNamespace($data);
-            }
+            $namespace ??= $this->getDefaultNamespace($data);
         }
 
         $nodes = $this->findElements($data, $entryName, $namespace);
