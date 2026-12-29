@@ -23,6 +23,13 @@ final class JsonDeserializationVisitor extends AbstractVisitor implements Deseri
      */
     private $currentObject;
 
+    /**
+     * Reused for every missing key, as creating an exception for each of them is expensive.
+     *
+     * @var NotAcceptableException|null
+     */
+    private $missingKeyException;
+
     public function __construct(
         private readonly int $options = 0,
         private readonly int $depth = 512
@@ -166,7 +173,7 @@ final class JsonDeserializationVisitor extends AbstractVisitor implements Deseri
         }
 
         if (!array_key_exists($name, $data)) {
-            throw new NotAcceptableException();
+            throw $this->missingKeyException ??= $this->createMissingKeyException();
         }
 
         if (!$metadata->type) {
@@ -242,5 +249,15 @@ final class JsonDeserializationVisitor extends AbstractVisitor implements Deseri
             default:
                 throw new RuntimeException('Could not decode JSON.');
         }
+    }
+
+    private function createMissingKeyException(): NotAcceptableException
+    {
+        $exception = new NotAcceptableException();
+        // The arguments in the trace reference the input and this visitor, keeping both in memory until the next GC run.
+        // phpcs:ignore SlevomatCodingStandard.Exceptions.ReferenceThrowableOnly.ReferencedGeneralException
+        (new \ReflectionProperty(\Exception::class, 'trace'))->setValue($exception, []);
+
+        return $exception;
     }
 }
