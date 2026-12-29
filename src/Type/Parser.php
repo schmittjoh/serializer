@@ -18,8 +18,19 @@ final class Parser implements ParserInterface
      */
     private $lexer;
 
+    /**
+     * Parsed types, keyed by type string.
+     *
+     * @var array<string, TypeArray>
+     */
+    private $parsedTypes = [];
+
     public function parse(string $string): array
     {
+        if (isset($this->parsedTypes[$string])) {
+            return $this->parsedTypes[$string];
+        }
+
         $this->lexer = new Lexer();
         $this->lexer->setInput($string);
         $this->lexer->moveNext();
@@ -34,7 +45,7 @@ final class Parser implements ParserInterface
             ));
         }
 
-        return $type;
+        return $this->parsedTypes[$string] = $type;
     }
 
     /**
