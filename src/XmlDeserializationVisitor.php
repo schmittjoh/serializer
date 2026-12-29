@@ -40,6 +40,23 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
      */
     private $currentMetadata;
 
+    /**
+     * @var \WeakReference<\SimpleXMLElement>|null
+     */
+    private $defaultNamespaceNode;
+
+    /**
+     * @var string|null
+     */
+    private $defaultNamespace;
+
+    /**
+     * Reused for every missing value, as creating an exception for each of them is expensive.
+     *
+     * @var NotAcceptableException|null
+     */
+    private $notAcceptableException;
+
     public function __construct(
         private readonly bool $disableExternalEntities = true,
         /**
@@ -58,6 +75,7 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
      */
     public function prepare($data)
     {
+        $this->defaultNamespaceNode = $this->defaultNamespace = null;
         $data = $this->emptyStringToSpaceCharacter($data);
 
         $previous = libxml_use_internal_errors(true);
@@ -190,20 +208,11 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
             $classMetadata = $this->objectMetadataStack->top();
             $namespace = $classMetadata->xmlNamespaces[''] ?? $namespace;
             if (null === $namespace) {
-                $namespaces = $data->getDocNamespaces();
-                if (isset($namespaces[''])) {
-                    $namespace = $namespaces[''];
-                }
+                $namespace = $this->getDefaultNamespace($data);
             }
         }
 
-        if (null !== $namespace) {
-            $prefix = uniqid('ns-');
-            $data->registerXPathNamespace($prefix, $namespace);
-            $nodes = $data->xpath(sprintf('%s:%s', $prefix, $entryName));
-        } else {
-            $nodes = $data->xpath($entryName);
-        }
+        $nodes = $this->findElements($data, $entryName, $namespace);
 
         if (null === $nodes || !\count($nodes)) {
             return [];
@@ -297,7 +306,7 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
                 return $this->navigator->accept($attributes[$name], $metadata->type);
             }
 
-            throw new NotAcceptableException();
+            throw $this->notAcceptableException ??= $this->createNotAcceptableException();
         }
 
         if (str_starts_with($name, '@')) {
@@ -312,7 +321,7 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
                 return $this->navigator->accept($attributes[$attributeName], $metadata->type);
             }
 
-            throw new NotAcceptableException(sprintf('Attribute "%s" (derived from serializedName "%s") in namespace "%s" not found for property %s::$%s. XML: %s', $attributeName, $name, $metadata->xmlNamespace ?? '[none]', $metadata->class, $metadata->name, $data->asXML()));
+            throw $this->notAcceptableException ??= $this->createNotAcceptableException();
         }
 
         if (str_contains($name, '/@')) {
@@ -341,13 +350,7 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
             }
 
             if (!$childDataNode || !$childDataNode->getName()) {
-                if (null === $metadata->xmlNamespace) {
-                    $ns = '[default/none]';
-                } else {
-                    $ns = '' === $metadata->xmlNamespace ? '[none]' : $metadata->xmlNamespace;
-                }
-
-                throw new NotAcceptableException(sprintf('Child element "%s" for attribute access not found (element namespace: %s). Property %s::$%s. XML: %s', $elementName, $ns, $metadata->class, $metadata->name, $data->asXML()));
+                throw $this->notAcceptableException ??= $this->createNotAcceptableException();
             }
 
             $attributeTargetNs = $metadata->xmlNamespace && '' !== $metadata->xmlNamespace ? $metadata->xmlNamespace : null;
@@ -361,7 +364,7 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
                 return $this->navigator->accept($attributes[$attributeName], $metadata->type);
             }
 
-            throw new NotAcceptableException(sprintf('Attribute "%s" on element "%s" not found (attribute namespace: %s). Property %s::$%s. XML: %s', $attributeName, $elementName, $attributeTargetNs ?? '[none]', $metadata->class, $metadata->name, $data->asXML()));
+            throw $this->notAcceptableException ??= $this->createNotAcceptableException();
         }
 
         if ($metadata->xmlValue) {
@@ -392,29 +395,21 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
         if ($metadata->xmlNamespace) {
             $node = $data->children($metadata->xmlNamespace)->{$name};
             if (!$node->count()) {
-                throw new NotAcceptableException();
+                throw $this->notAcceptableException ??= $this->createNotAcceptableException();
             }
         } elseif ('' === $metadata->xmlNamespace) {
             // See #1087 - element must be like: <element xmlns="" /> - https://www.w3.org/TR/REC-xml-names/#iri-use
             // Use of an empty string in a namespace declaration turns it into an "undeclaration".
             $nodes = $data->xpath('./' . $name);
             if (empty($nodes)) {
-                throw new NotAcceptableException();
+                throw $this->notAcceptableException ??= $this->createNotAcceptableException();
             }
 
             $node = reset($nodes);
         } else {
-            $namespaces = $data->getDocNamespaces();
-            if (isset($namespaces[''])) {
-                $prefix = uniqid('ns-');
-                $data->registerXPathNamespace($prefix, $namespaces['']);
-                $nodes = $data->xpath('./' . $prefix . ':' . $name);
-            } else {
-                $nodes = $data->xpath('./' . $name);
-            }
-
+            $nodes = $this->findElements($data, $name, $this->getDefaultNamespace($data), './');
             if (empty($nodes)) {
-                throw new NotAcceptableException();
+                throw $this->notAcceptableException ??= $this->createNotAcceptableException();
             }
 
             $node = reset($nodes);
@@ -429,6 +424,61 @@ final class XmlDeserializationVisitor extends AbstractVisitor implements NullAwa
         }
 
         return $this->navigator->accept($node, $metadata->type);
+    }
+
+    /**
+     * Finds the direct children having the given name, or matching it when the name is an XPath expression.
+     *
+     * @return \SimpleXMLElement[]|false|null
+     */
+    private function findElements(\SimpleXMLElement $data, string $name, ?string $namespace, string $xpathPrefix = '')
+    {
+        // Anything but a plain ASCII element name (e.g. "a/b") is left to XPath
+        if ('' === $namespace || !preg_match('/^[A-Za-z_][A-Za-z0-9_.-]*$/D', $name)) {
+            if (null === $namespace) {
+                return $data->xpath($xpathPrefix . $name);
+            }
+
+            $data->registerXPathNamespace('jms-serializer-ns', $namespace);
+
+            return $data->xpath($xpathPrefix . 'jms-serializer-ns:' . $name);
+        }
+
+        $nodes = [];
+        foreach ($data->children($namespace)?->{$name} ?? [] as $node) {
+            if (null !== $namespace) {
+                // Nodes found by namespace stay bound to it, which would hide their unprefixed attributes from handlers
+                $nodes[] = simplexml_import_dom(dom_import_simplexml($node), $data::class);
+            } elseif ('' === ($node->getNamespaces()[''] ?? '')) {
+                // children(null) returns also the elements redeclaring the default namespace
+                $nodes[] = $node;
+            }
+        }
+
+        return $nodes;
+    }
+
+    /**
+     * Default namespace of the document root, remembered for the last node only as nodes can belong to different documents.
+     */
+    private function getDefaultNamespace(\SimpleXMLElement $data): ?string
+    {
+        if ($data !== $this->defaultNamespaceNode?->get()) {
+            $this->defaultNamespace = $data->getDocNamespaces()[''] ?? null;
+            $this->defaultNamespaceNode = \WeakReference::create($data);
+        }
+
+        return $this->defaultNamespace;
+    }
+
+    private function createNotAcceptableException(): NotAcceptableException
+    {
+        $exception = new NotAcceptableException();
+        // The arguments in the trace reference the input and this visitor, keeping both in memory until the next GC run.
+        // phpcs:ignore SlevomatCodingStandard.Exceptions.ReferenceThrowableOnly.ReferencedGeneralException
+        (new \ReflectionProperty(\Exception::class, 'trace'))->setValue($exception, []);
+
+        return $exception;
     }
 
     /**
