@@ -21,8 +21,12 @@ final class AccessType implements SerializerAttribute
      */
     public $type;
 
-    public function __construct(array $values = [], ?string $type = null)
+    /**
+     * @param array{value?: string, type?: string}|string $values
+     */
+    public function __construct($values = [], ?string $type = null)
     {
+        $this->assertOnlyFirstArgumentIsPositional($values, $type);
         $this->loadAnnotationParameters(get_defined_vars());
     }
 }

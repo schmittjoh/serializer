@@ -24,8 +24,12 @@ final class XmlNamespace implements SerializerAttribute
      */
     public $prefix = '';
 
-    public function __construct(array $values = [], ?string $uri = null, string $prefix = '')
+    /**
+     * @param array{value?: string, uri?: string, prefix?: string}|string $values
+     */
+    public function __construct($values = [], ?string $uri = null, string $prefix = '')
     {
+        $this->assertOnlyFirstArgumentIsPositional($values, $uri, "prefix: 'ex'");
         $this->loadAnnotationParameters(get_defined_vars());
     }
 }

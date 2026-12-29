@@ -259,7 +259,8 @@ large object graph.
 ~~~~~~~~~~~~~
 This attribute can be defined on a property, or a class to specify in which way
 the properties should be accessed. By default, the serializer will retrieve, or
-set the value via reflection, but you may change this to use a public method instead:
+set the value via reflection, but you may change this to use a public method instead.
+Only the first value can be positional, e.g. ``#[AccessType('public_method')]``:
 
 .. code-block :: php
 
@@ -320,7 +321,8 @@ be called to retrieve, or set the value of the given property:
 ~~~~~~~~~~~~~~~~
 This attribute can be defined on a class to control the order of properties. By
 default the order is undefined, but you may change it to either "alphabetical", or
-"custom".
+"custom". Only the first value can be positional, further arguments must be named
+(e.g. ``custom: [...]``).
 
 .. code-block :: php
 
@@ -1005,6 +1007,8 @@ Resulting XML:
 #[XmlNamespace]
 ~~~~~~~~~~~~~~~
 This attribute allows you to specify Xml namespace/s and prefix used.
+Only the first value can be positional, further arguments must be named, e.g.
+``#[XmlNamespace('http://example.com/namespace', prefix: 'ex')]``.
 
 .. code-block :: php
 
