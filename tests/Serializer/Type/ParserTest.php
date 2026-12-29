@@ -40,6 +40,43 @@ class ParserTest extends TestCase
         $this->parser->parse('[int]');
     }
 
+    public function testRepeatedParseGivesEqualResult(): void
+    {
+        $expected = ['name' => 'array', 'params' => [['name' => 'Foo', 'params' => []]]];
+
+        self::assertSame($expected, $this->parser->parse('array<Foo>'));
+        self::assertSame($expected, $this->parser->parse('array<Foo>'));
+    }
+
+    public function testDifferentTypesDoNotInterfere(): void
+    {
+        $foo = ['name' => 'Foo', 'params' => []];
+        $fooWithParam = ['name' => 'Foo', 'params' => [5]];
+
+        self::assertSame($foo, $this->parser->parse('Foo'));
+        self::assertSame($fooWithParam, $this->parser->parse('Foo<5>'));
+        self::assertSame($foo, $this->parser->parse('Foo'));
+        self::assertSame($fooWithParam, $this->parser->parse('Foo<5>'));
+    }
+
+    public function testInvalidTypeThrowsOnEveryCall(): void
+    {
+        $failures = 0;
+        for ($i = 0; $i < 2; $i++) {
+            try {
+                $this->parser->parse('array<int> string');
+            } catch (SyntaxError $e) {
+                $failures++;
+            }
+        }
+
+        self::assertSame(2, $failures);
+        self::assertSame(
+            ['name' => 'array', 'params' => [['name' => 'int', 'params' => []]]],
+            $this->parser->parse('array<int>'),
+        );
+    }
+
     /**
      * @return mixed[][]
      */
